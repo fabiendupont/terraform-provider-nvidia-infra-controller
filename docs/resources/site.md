@@ -43,10 +43,11 @@ resource "nico_site" "example" {
 ### Read-Only
 
 - `created` (String) Date/time when the Site was created
+- `gpu_stats` (Attributes List) GPU counts grouped by GPU type for the Site. Populated on Site list requests when includeGpuStats is true; null otherwise. Sites without GPUs return an empty array when requested (see [below for nested schema](#nestedatt--gpu_stats))
 - `id` (String) The resource ID.
 - `infrastructure_provider_id` (String) ID of the Infrastructure Provider that owns the Site
 - `is_online` (Boolean) Indicates if the Site is currently reachable from Cloud
-- `machine_stats` (Attributes) Machine counts by status for the Site (see [below for nested schema](#nestedatt--machine_stats))
+- `machine_stats` (String) Machine counts by status for the Site. Populated on Site list requests when includeMachineStats is true; null otherwise. Sites with no Machines or Allocations return zeroed statistics when requested
 - `org` (String) NGC organization ID of the Infrastructure Provider that owns the Site
 - `registration_token` (String) Token that can be used to register a Site. Value only exposed to Provider
 - `registration_token_expiration` (String) Date/time when registration token expires. Value only exposed to Provider
@@ -61,7 +62,7 @@ resource "nico_site" "example" {
 
 Read-Only:
 
-- `flow` (Boolean) Enable or disable NICo Flow for the Site
+- `dps_power_management` (Boolean) Enable or disable DPS power management for the Site. Omission or `null` preserves the current value. Only Providers can update this field.
 - `image_based_operating_system` (Boolean) Enable or disable image-based operating system support for the Site
 - `native_networking` (Boolean) Enable or disable native networking for the Site
 - `network_security_group` (Boolean) Enable or disable network security groups for the Site
@@ -86,137 +87,14 @@ Read-Only:
 - `state` (String) State where the site is located
 
 
-<a id="nestedatt--machine_stats"></a>
-### Nested Schema for `machine_stats`
+<a id="nestedatt--gpu_stats"></a>
+### Nested Schema for `gpu_stats`
 
 Read-Only:
 
-- `total` (Number) Total number of Machines at the Site
-- `total_by_allocation` (Attributes) Machine counts grouped by allocation and usage state (see [below for nested schema](#nestedatt--machine_stats--total_by_allocation))
-- `total_by_health` (Attributes) Machine counts grouped by health state (see [below for nested schema](#nestedatt--machine_stats--total_by_health))
-- `total_by_status` (Attributes) Machine counts grouped by Machine status (see [below for nested schema](#nestedatt--machine_stats--total_by_status))
-- `total_by_status_and_health` (Attributes) Machine health counts grouped by Machine status (see [below for nested schema](#nestedatt--machine_stats--total_by_status_and_health))
-
-<a id="nestedatt--machine_stats--total_by_allocation"></a>
-### Nested Schema for `machine_stats.total_by_allocation`
-
-Read-Only:
-
-- `allocated_in_use` (Number) Number of allocated Machines currently in use
-- `allocated_not_in_use` (Number) Number of allocated Machines not currently in use
-- `unallocated` (Number) Number of Machines not currently allocated
-
-
-<a id="nestedatt--machine_stats--total_by_health"></a>
-### Nested Schema for `machine_stats.total_by_health`
-
-Read-Only:
-
-- `healthy` (Number) Number of healthy Machines
-- `unhealthy` (Number) Number of unhealthy Machines
-
-
-<a id="nestedatt--machine_stats--total_by_status"></a>
-### Nested Schema for `machine_stats.total_by_status`
-
-Read-Only:
-
-- `decommissioned` (Number) Number of Machines in Decommissioned status
-- `error` (Number) Number of Machines in Error status
-- `in_use` (Number) Number of Machines in InUse status
-- `initializing` (Number) Number of Machines in Initializing status
-- `maintenance` (Number) Number of Machines in Maintenance status
-- `ready` (Number) Number of Machines in Ready status
-- `reset` (Number) Number of Machines in Reset status
-- `unknown` (Number) Number of Machines in Unknown status
-
-
-<a id="nestedatt--machine_stats--total_by_status_and_health"></a>
-### Nested Schema for `machine_stats.total_by_status_and_health`
-
-Read-Only:
-
-- `decommissioned` (Attributes) Health breakdown for Machines in Decommissioned status (see [below for nested schema](#nestedatt--machine_stats--total_by_status_and_health--decommissioned))
-- `error` (Attributes) Health breakdown for Machines in Error status (see [below for nested schema](#nestedatt--machine_stats--total_by_status_and_health--error))
-- `in_use` (Attributes) Health breakdown for Machines in InUse status (see [below for nested schema](#nestedatt--machine_stats--total_by_status_and_health--in_use))
-- `initializing` (Attributes) Health breakdown for Machines in Initializing status (see [below for nested schema](#nestedatt--machine_stats--total_by_status_and_health--initializing))
-- `maintenance` (Attributes) Health breakdown for Machines in Maintenance status (see [below for nested schema](#nestedatt--machine_stats--total_by_status_and_health--maintenance))
-- `ready` (Attributes) Health breakdown for Machines in Ready status (see [below for nested schema](#nestedatt--machine_stats--total_by_status_and_health--ready))
-- `reset` (Attributes) Health breakdown for Machines in Reset status (see [below for nested schema](#nestedatt--machine_stats--total_by_status_and_health--reset))
-- `unknown` (Attributes) Health breakdown for Machines in Unknown status (see [below for nested schema](#nestedatt--machine_stats--total_by_status_and_health--unknown))
-
-<a id="nestedatt--machine_stats--total_by_status_and_health--decommissioned"></a>
-### Nested Schema for `machine_stats.total_by_status_and_health.decommissioned`
-
-Read-Only:
-
-- `healthy` (Number) Number of healthy Machines
-- `unhealthy` (Number) Number of unhealthy Machines
-
-
-<a id="nestedatt--machine_stats--total_by_status_and_health--error"></a>
-### Nested Schema for `machine_stats.total_by_status_and_health.error`
-
-Read-Only:
-
-- `healthy` (Number) Number of healthy Machines
-- `unhealthy` (Number) Number of unhealthy Machines
-
-
-<a id="nestedatt--machine_stats--total_by_status_and_health--in_use"></a>
-### Nested Schema for `machine_stats.total_by_status_and_health.in_use`
-
-Read-Only:
-
-- `healthy` (Number) Number of healthy Machines
-- `unhealthy` (Number) Number of unhealthy Machines
-
-
-<a id="nestedatt--machine_stats--total_by_status_and_health--initializing"></a>
-### Nested Schema for `machine_stats.total_by_status_and_health.initializing`
-
-Read-Only:
-
-- `healthy` (Number) Number of healthy Machines
-- `unhealthy` (Number) Number of unhealthy Machines
-
-
-<a id="nestedatt--machine_stats--total_by_status_and_health--maintenance"></a>
-### Nested Schema for `machine_stats.total_by_status_and_health.maintenance`
-
-Read-Only:
-
-- `healthy` (Number) Number of healthy Machines
-- `unhealthy` (Number) Number of unhealthy Machines
-
-
-<a id="nestedatt--machine_stats--total_by_status_and_health--ready"></a>
-### Nested Schema for `machine_stats.total_by_status_and_health.ready`
-
-Read-Only:
-
-- `healthy` (Number) Number of healthy Machines
-- `unhealthy` (Number) Number of unhealthy Machines
-
-
-<a id="nestedatt--machine_stats--total_by_status_and_health--reset"></a>
-### Nested Schema for `machine_stats.total_by_status_and_health.reset`
-
-Read-Only:
-
-- `healthy` (Number) Number of healthy Machines
-- `unhealthy` (Number) Number of unhealthy Machines
-
-
-<a id="nestedatt--machine_stats--total_by_status_and_health--unknown"></a>
-### Nested Schema for `machine_stats.total_by_status_and_health.unknown`
-
-Read-Only:
-
-- `healthy` (Number) Number of healthy Machines
-- `unhealthy` (Number) Number of unhealthy Machines
-
-
+- `gpus` (Number) Total number of GPUs (summation of all Machine GPU capability counts)
+- `machines` (Number) Number of machines that have this GPU capability
+- `name` (String) GPU name from the MachineCapability record
 
 
 <a id="nestedatt--status_history"></a>

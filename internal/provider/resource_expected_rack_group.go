@@ -80,10 +80,10 @@ func (r *ExpectedRackGroupResource) Schema(_ context.Context, _ resource.SchemaR
 				Description: "External group-level NVLink topology identifier, non-blank and at most 128 characters.",
 			},
 			"protocol": schema.StringAttribute{
-				Required:    true,
-				Optional:    false,
-				Computed:    false,
-				Description: "Rack fabric protocol, non-blank and at most 128 characters. `NVLINK_V6` enables GB-to-VR profile topology normalization.",
+				Required:    false,
+				Optional:    true,
+				Computed:    true,
+				Description: "Optional rack fabric protocol, non-blank and at most 128 characters when supplied. Omission or null leaves it unspecified and disables protocol-specific topology normalization. `NVLINK_V6` enables GB-to-VR profile topology normalization.",
 			},
 			"racks": schema.ListNestedAttribute{
 				Required:    false,

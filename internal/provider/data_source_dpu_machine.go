@@ -41,6 +41,7 @@ type DpuMachineDataSourceModel struct {
 	DpuNetworkConfig         types.String                         `tfsdk:"dpu_network_config"`
 	LastRebooted             types.String                         `tfsdk:"last_rebooted"`
 	PlacementInRack          types.String                         `tfsdk:"placement_in_rack"`
+	LldpNeighbors            []DpuMachineDsLldpNeighborsItem      `tfsdk:"lldp_neighbors"`
 }
 
 type DpuMachineDsInterfacesItem struct {
@@ -61,6 +62,19 @@ type DpuMachineDsSoftwareComponentsItem struct {
 	Name    types.String `tfsdk:"name"`
 	Version types.String `tfsdk:"version"`
 	Url     types.String `tfsdk:"url"`
+}
+
+type DpuMachineDsLldpNeighborsItem struct {
+	MacAddress      types.String `tfsdk:"mac_address"`
+	LocalPort       types.String `tfsdk:"local_port"`
+	Name            types.String `tfsdk:"name"`
+	Description     types.String `tfsdk:"description"`
+	IpAddresses     types.List   `tfsdk:"ip_addresses"`
+	ChassisIdType   types.String `tfsdk:"chassis_id_type"`
+	ChassisIdValue  types.String `tfsdk:"chassis_id_value"`
+	RemotePortType  types.String `tfsdk:"remote_port_type"`
+	RemotePortValue types.String `tfsdk:"remote_port_value"`
+	MedInventory    types.String `tfsdk:"med_inventory"`
 }
 
 func (d *DpuMachineDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
@@ -250,6 +264,77 @@ func (d *DpuMachineDataSource) Schema(_ context.Context, _ datasource.SchemaRequ
 				Computed:    true,
 				Description: "Physical placement of the DPU Machine within its Rack, when known",
 			},
+			"lldp_neighbors": schema.ListNestedAttribute{
+				Required:    false,
+				Optional:    false,
+				Computed:    true,
+				Description: "LLDP neighbors observed on the DPU ports, as last reported by the DPU agent. Empty when the DPU has not reported any neighbors.",
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"mac_address": schema.StringAttribute{
+							Required:    false,
+							Optional:    false,
+							Computed:    true,
+							Description: "MAC address of the Machine NIC on which the neighbor was observed",
+						},
+						"local_port": schema.StringAttribute{
+							Required:    false,
+							Optional:    false,
+							Computed:    true,
+							Description: "Name of the Machine local interface on which the neighbor was observed",
+						},
+						"name": schema.StringAttribute{
+							Required:    false,
+							Optional:    false,
+							Computed:    true,
+							Description: "System name advertised by the neighbor",
+						},
+						"description": schema.StringAttribute{
+							Required:    false,
+							Optional:    false,
+							Computed:    true,
+							Description: "System description advertised by the neighbor",
+						},
+						"ip_addresses": schema.ListAttribute{
+							ElementType: types.StringType,
+							Required:    false,
+							Optional:    false,
+							Computed:    true,
+							Description: "Management addresses advertised by the neighbor",
+						},
+						"chassis_id_type": schema.StringAttribute{
+							Required:    false,
+							Optional:    false,
+							Computed:    true,
+							Description: "LLDP chassis id subtype advertised by the neighbor (e.g. mac, local)",
+						},
+						"chassis_id_value": schema.StringAttribute{
+							Required:    false,
+							Optional:    false,
+							Computed:    true,
+							Description: "LLDP chassis id value advertised by the neighbor",
+						},
+						"remote_port_type": schema.StringAttribute{
+							Required:    false,
+							Optional:    false,
+							Computed:    true,
+							Description: "LLDP port id subtype advertised by the neighbor (e.g. ifname, mac)",
+						},
+						"remote_port_value": schema.StringAttribute{
+							Required:    false,
+							Optional:    false,
+							Computed:    true,
+							Description: "LLDP port id value advertised by the neighbor",
+						},
+						"med_inventory": schema.StringAttribute{
+							Required:    false,
+							Optional:    false,
+							Computed:    true,
+							Description: "LLDP-MED inventory advertised by the neighbor. Always present; null when the neighbor does not advertise one.",
+						},
+					},
+				},
+			},
 		},
 	}
 }
@@ -344,6 +429,28 @@ func (d *DpuMachineDataSource) Read(ctx context.Context, req datasource.ReadRequ
 		data.DpuNetworkConfig = StringFromAPI(result["dpuNetworkConfig"])
 		data.LastRebooted = StringFromAPI(result["lastRebooted"])
 		data.PlacementInRack = StringFromAPI(result["placementInRack"])
+		if rawItems_lldp_neighbors, ok := result["lldpNeighbors"].([]interface{}); ok && rawItems_lldp_neighbors != nil {
+			items_lldp_neighbors := make([]DpuMachineDsLldpNeighborsItem, len(rawItems_lldp_neighbors))
+			for i_lldp_neighbors, raw_lldp_neighbors := range rawItems_lldp_neighbors {
+				m_lldp_neighbors, _ := raw_lldp_neighbors.(map[string]interface{})
+				if m_lldp_neighbors == nil {
+					m_lldp_neighbors = map[string]interface{}{}
+				}
+				items_lldp_neighbors[i_lldp_neighbors].MacAddress = StringFromAPI(m_lldp_neighbors["macAddress"])
+				items_lldp_neighbors[i_lldp_neighbors].LocalPort = StringFromAPI(m_lldp_neighbors["localPort"])
+				items_lldp_neighbors[i_lldp_neighbors].Name = StringFromAPI(m_lldp_neighbors["name"])
+				items_lldp_neighbors[i_lldp_neighbors].Description = StringFromAPI(m_lldp_neighbors["description"])
+				// ipAddresses: nested field — expand manually if needed
+				items_lldp_neighbors[i_lldp_neighbors].ChassisIdType = StringFromAPI(m_lldp_neighbors["chassisIdType"])
+				items_lldp_neighbors[i_lldp_neighbors].ChassisIdValue = StringFromAPI(m_lldp_neighbors["chassisIdValue"])
+				items_lldp_neighbors[i_lldp_neighbors].RemotePortType = StringFromAPI(m_lldp_neighbors["remotePortType"])
+				items_lldp_neighbors[i_lldp_neighbors].RemotePortValue = StringFromAPI(m_lldp_neighbors["remotePortValue"])
+				items_lldp_neighbors[i_lldp_neighbors].MedInventory = StringFromAPI(m_lldp_neighbors["medInventory"])
+			}
+			data.LldpNeighbors = items_lldp_neighbors
+		} else {
+			data.LldpNeighbors = nil
+		}
 		_ = diags
 	} else if true {
 		url := d.client.ResolvePath("/v2/org/{org}/nico/dpu", map[string]string{})
@@ -411,6 +518,28 @@ func (d *DpuMachineDataSource) Read(ctx context.Context, req datasource.ReadRequ
 			data.DpuNetworkConfig = StringFromAPI(result["dpuNetworkConfig"])
 			data.LastRebooted = StringFromAPI(result["lastRebooted"])
 			data.PlacementInRack = StringFromAPI(result["placementInRack"])
+			if rawItems_lldp_neighbors, ok := result["lldpNeighbors"].([]interface{}); ok && rawItems_lldp_neighbors != nil {
+				items_lldp_neighbors := make([]DpuMachineDsLldpNeighborsItem, len(rawItems_lldp_neighbors))
+				for i_lldp_neighbors, raw_lldp_neighbors := range rawItems_lldp_neighbors {
+					m_lldp_neighbors, _ := raw_lldp_neighbors.(map[string]interface{})
+					if m_lldp_neighbors == nil {
+						m_lldp_neighbors = map[string]interface{}{}
+					}
+					items_lldp_neighbors[i_lldp_neighbors].MacAddress = StringFromAPI(m_lldp_neighbors["macAddress"])
+					items_lldp_neighbors[i_lldp_neighbors].LocalPort = StringFromAPI(m_lldp_neighbors["localPort"])
+					items_lldp_neighbors[i_lldp_neighbors].Name = StringFromAPI(m_lldp_neighbors["name"])
+					items_lldp_neighbors[i_lldp_neighbors].Description = StringFromAPI(m_lldp_neighbors["description"])
+					// ipAddresses: nested field — expand manually if needed
+					items_lldp_neighbors[i_lldp_neighbors].ChassisIdType = StringFromAPI(m_lldp_neighbors["chassisIdType"])
+					items_lldp_neighbors[i_lldp_neighbors].ChassisIdValue = StringFromAPI(m_lldp_neighbors["chassisIdValue"])
+					items_lldp_neighbors[i_lldp_neighbors].RemotePortType = StringFromAPI(m_lldp_neighbors["remotePortType"])
+					items_lldp_neighbors[i_lldp_neighbors].RemotePortValue = StringFromAPI(m_lldp_neighbors["remotePortValue"])
+					items_lldp_neighbors[i_lldp_neighbors].MedInventory = StringFromAPI(m_lldp_neighbors["medInventory"])
+				}
+				data.LldpNeighbors = items_lldp_neighbors
+			} else {
+				data.LldpNeighbors = nil
+			}
 			_ = diags
 		}
 	}
@@ -474,5 +603,27 @@ func (d *DpuMachineDataSource) populateModel(ctx context.Context, data *DpuMachi
 	data.DpuNetworkConfig = StringFromAPI(result["dpuNetworkConfig"])
 	data.LastRebooted = StringFromAPI(result["lastRebooted"])
 	data.PlacementInRack = StringFromAPI(result["placementInRack"])
+	if rawItems_lldp_neighbors, ok := result["lldpNeighbors"].([]interface{}); ok && rawItems_lldp_neighbors != nil {
+		items_lldp_neighbors := make([]DpuMachineDsLldpNeighborsItem, len(rawItems_lldp_neighbors))
+		for i_lldp_neighbors, raw_lldp_neighbors := range rawItems_lldp_neighbors {
+			m_lldp_neighbors, _ := raw_lldp_neighbors.(map[string]interface{})
+			if m_lldp_neighbors == nil {
+				m_lldp_neighbors = map[string]interface{}{}
+			}
+			items_lldp_neighbors[i_lldp_neighbors].MacAddress = StringFromAPI(m_lldp_neighbors["macAddress"])
+			items_lldp_neighbors[i_lldp_neighbors].LocalPort = StringFromAPI(m_lldp_neighbors["localPort"])
+			items_lldp_neighbors[i_lldp_neighbors].Name = StringFromAPI(m_lldp_neighbors["name"])
+			items_lldp_neighbors[i_lldp_neighbors].Description = StringFromAPI(m_lldp_neighbors["description"])
+			// ipAddresses: nested field — expand manually if needed
+			items_lldp_neighbors[i_lldp_neighbors].ChassisIdType = StringFromAPI(m_lldp_neighbors["chassisIdType"])
+			items_lldp_neighbors[i_lldp_neighbors].ChassisIdValue = StringFromAPI(m_lldp_neighbors["chassisIdValue"])
+			items_lldp_neighbors[i_lldp_neighbors].RemotePortType = StringFromAPI(m_lldp_neighbors["remotePortType"])
+			items_lldp_neighbors[i_lldp_neighbors].RemotePortValue = StringFromAPI(m_lldp_neighbors["remotePortValue"])
+			items_lldp_neighbors[i_lldp_neighbors].MedInventory = StringFromAPI(m_lldp_neighbors["medInventory"])
+		}
+		data.LldpNeighbors = items_lldp_neighbors
+	} else {
+		data.LldpNeighbors = nil
+	}
 	_ = diags
 }

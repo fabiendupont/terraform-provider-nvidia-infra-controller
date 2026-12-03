@@ -27,6 +27,10 @@ type MachineResource struct {
 
 type MachineResourceModel struct {
 	Id                       types.String                     `tfsdk:"id"`
+	Tags                     types.List                       `tfsdk:"tags"`
+	AllowedTests             types.List                       `tfsdk:"allowed_tests"`
+	RunUnverifiedTests       types.Bool                       `tfsdk:"run_unverified_tests"`
+	Contexts                 types.List                       `tfsdk:"contexts"`
 	InstanceTypeId           types.String                     `tfsdk:"instance_type_id"`
 	ClearInstanceType        types.Bool                       `tfsdk:"clear_instance_type"`
 	SetMaintenanceMode       types.Bool                       `tfsdk:"set_maintenance_mode"`
@@ -48,6 +52,7 @@ type MachineResourceModel struct {
 	MachineInterfaces        []MachineMachineInterfacesItem   `tfsdk:"machine_interfaces"`
 	AssociatedDpuMachineIds  types.List                       `tfsdk:"associated_dpu_machine_ids"`
 	PlacementInRack          *MachinePlacementInRack          `tfsdk:"placement_in_rack"`
+	ScoutVersion             types.String                     `tfsdk:"scout_version"`
 	Health                   *MachineHealth                   `tfsdk:"health"`
 	Metadata                 *MachineMetadata                 `tfsdk:"metadata"`
 	Status                   types.String                     `tfsdk:"status"`
@@ -56,6 +61,7 @@ type MachineResourceModel struct {
 	Created                  types.String                     `tfsdk:"created"`
 	Updated                  types.String                     `tfsdk:"updated"`
 	MachineId                types.String                     `tfsdk:"machine_id"`
+	Source                   types.String                     `tfsdk:"source"`
 }
 
 type MachineOnlineRepair struct {
@@ -136,30 +142,13 @@ type MachineHealthAlertsItem struct {
 }
 
 type MachineMetadata struct {
-	DmiData              *MachineMetadataDmiData                   `tfsdk:"dmi_data"`
-	BmcInfo              *MachineMetadataBmcInfo                   `tfsdk:"bmc_info"`
+	DmiData              types.String                              `tfsdk:"dmi_data"`
+	BmcInfo              types.String                              `tfsdk:"bmc_info"`
 	Gpus                 []MachineMetadataGpusItem                 `tfsdk:"gpus"`
 	NetworkInterfaces    []MachineMetadataNetworkInterfacesItem    `tfsdk:"network_interfaces"`
 	InfinibandInterfaces []MachineMetadataInfinibandInterfacesItem `tfsdk:"infiniband_interfaces"`
-}
-
-type MachineMetadataDmiData struct {
-	BoardName     types.String `tfsdk:"board_name"`
-	BoardSerial   types.String `tfsdk:"board_serial"`
-	BoardVersion  types.String `tfsdk:"board_version"`
-	BiosDate      types.String `tfsdk:"bios_date"`
-	BiosVersion   types.String `tfsdk:"bios_version"`
-	ProductName   types.String `tfsdk:"product_name"`
-	ProductSerial types.String `tfsdk:"product_serial"`
-	ChassisSerial types.String `tfsdk:"chassis_serial"`
-	SysVendor     types.String `tfsdk:"sys_vendor"`
-}
-
-type MachineMetadataBmcInfo struct {
-	Ip               types.String `tfsdk:"ip"`
-	Mac              types.String `tfsdk:"mac"`
-	Version          types.String `tfsdk:"version"`
-	FirmwareRevision types.String `tfsdk:"firmware_revision"`
+	LifecycleState       types.String                              `tfsdk:"lifecycle_state"`
+	LldpNeighbors        []MachineMetadataLldpNeighborsItem        `tfsdk:"lldp_neighbors"`
 }
 
 type MachineMetadataGpusItem struct {
@@ -193,6 +182,19 @@ type MachineMetadataInfinibandInterfacesItem struct {
 	Slot        types.String `tfsdk:"slot"`
 }
 
+type MachineMetadataLldpNeighborsItem struct {
+	MacAddress      types.String `tfsdk:"mac_address"`
+	LocalPort       types.String `tfsdk:"local_port"`
+	Name            types.String `tfsdk:"name"`
+	Description     types.String `tfsdk:"description"`
+	IpAddresses     types.List   `tfsdk:"ip_addresses"`
+	ChassisIdType   types.String `tfsdk:"chassis_id_type"`
+	ChassisIdValue  types.String `tfsdk:"chassis_id_value"`
+	RemotePortType  types.String `tfsdk:"remote_port_type"`
+	RemotePortValue types.String `tfsdk:"remote_port_value"`
+	MedInventory    types.String `tfsdk:"med_inventory"`
+}
+
 type MachineStatusHistoryItem struct {
 	Status  types.String `tfsdk:"status"`
 	Message types.String `tfsdk:"message"`
@@ -210,6 +212,33 @@ func (r *MachineResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 		Attributes: map[string]schema.Attribute{
 			// id is always computed
 			"id": schema.StringAttribute{Computed: true, Description: "The resource ID."},
+			"tags": schema.ListAttribute{
+				ElementType: types.StringType,
+				Required:    false,
+				Optional:    true,
+				Computed:    true,
+				Description: "Tags used to select validation tests.",
+			},
+			"allowed_tests": schema.ListAttribute{
+				ElementType: types.StringType,
+				Required:    false,
+				Optional:    true,
+				Computed:    true,
+				Description: "Validation test names allowed for this run.",
+			},
+			"run_unverified_tests": schema.BoolAttribute{
+				Required:    false,
+				Optional:    true,
+				Computed:    true,
+				Description: "Whether unverified validation tests may run.",
+			},
+			"contexts": schema.ListAttribute{
+				ElementType: types.StringType,
+				Required:    false,
+				Optional:    true,
+				Computed:    true,
+				Description: "Contexts used to select validation tests.",
+			},
 			"instance_type_id": schema.StringAttribute{
 				Required:    false,
 				Optional:    true,
@@ -232,7 +261,7 @@ func (r *MachineResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:    false,
 				Optional:    true,
 				Computed:    true,
-				Description: "Optional message describing the reason for moving Machine into maintenance mode. Can be updated by Provider or privileged Tenant.",
+				Description: "Describes the reason for moving Machine into maintenance mode. Required when `setMaintenanceMode` is `true`. Omit or set to null when `setMaintenanceMode` is omitted, null, or `false`; a non-null message is rejected in those cases. Can be updated by Provider or privileged Tenant.",
 			},
 			"labels": schema.MapAttribute{
 				ElementType: types.StringType,
@@ -337,7 +366,7 @@ func (r *MachineResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:    false,
 				Optional:    false,
 				Computed:    true,
-				Description: "ID of the Instance if this Machine is assigned to one",
+				Description: "ID of the associated Instance, or null when unassigned. The association remains during termination until Instance inventory confirms deletion. A non-null value precludes Ready status.",
 			},
 			"tenant_id": schema.StringAttribute{
 				Required:    false,
@@ -568,6 +597,12 @@ func (r *MachineResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 					},
 				},
 			},
+			"scout_version": schema.StringAttribute{
+				Required:    false,
+				Optional:    false,
+				Computed:    true,
+				Description: "Scout version reported by the Machine, if known",
+			},
 			"health": schema.SingleNestedAttribute{
 				Required:    false,
 				Optional:    false,
@@ -663,99 +698,17 @@ func (r *MachineResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Computed:    true,
 				Description: "Only available to Providers. Returned if the `includeMetadata` query parameter is specified. Otherwise attribute is omitted from response.",
 				Attributes: map[string]schema.Attribute{
-					"dmi_data": schema.SingleNestedAttribute{
+					"dmi_data": schema.StringAttribute{
 						Required:    false,
 						Optional:    false,
 						Computed:    true,
 						Description: "DMI data of the machine",
-						Attributes: map[string]schema.Attribute{
-							"board_name": schema.StringAttribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "DMI board name reported by the Machine",
-							},
-							"board_serial": schema.StringAttribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "DMI board serial number reported by the Machine",
-							},
-							"board_version": schema.StringAttribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "DMI board version reported by the Machine",
-							},
-							"bios_date": schema.StringAttribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "DMI BIOS release date reported by the Machine",
-							},
-							"bios_version": schema.StringAttribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "DMI BIOS version reported by the Machine",
-							},
-							"product_name": schema.StringAttribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "DMI product name reported by the Machine",
-							},
-							"product_serial": schema.StringAttribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "DMI product serial number reported by the Machine",
-							},
-							"chassis_serial": schema.StringAttribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "DMI chassis serial number reported by the Machine",
-							},
-							"sys_vendor": schema.StringAttribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "DMI system vendor reported by the Machine",
-							},
-						},
 					},
-					"bmc_info": schema.SingleNestedAttribute{
+					"bmc_info": schema.StringAttribute{
 						Required:    false,
 						Optional:    false,
 						Computed:    true,
 						Description: "BMC Info of the machine",
-						Attributes: map[string]schema.Attribute{
-							"ip": schema.StringAttribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "IP address of the Machine BMC",
-							},
-							"mac": schema.StringAttribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "MAC address of the Machine BMC",
-							},
-							"version": schema.StringAttribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Version reported by the Machine BMC",
-							},
-							"firmware_revision": schema.StringAttribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Firmware revision reported by the Machine BMC",
-							},
-						},
 					},
 					"gpus": schema.ListNestedAttribute{
 						Required:    false,
@@ -919,19 +872,96 @@ func (r *MachineResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 							},
 						},
 					},
+					"lifecycle_state": schema.StringAttribute{
+						Required:    false,
+						Optional:    false,
+						Computed:    true,
+						Description: "Lifecycle state details for the Machine",
+					},
+					"lldp_neighbors": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    false,
+						Computed:    true,
+						Description: "LLDP neighbors observed on the machine NICs, as last reported by the machine (scout or DPU agent). Empty when the machine has not reported any neighbors.",
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"mac_address": schema.StringAttribute{
+									Required:    false,
+									Optional:    false,
+									Computed:    true,
+									Description: "MAC address of the Machine NIC on which the neighbor was observed",
+								},
+								"local_port": schema.StringAttribute{
+									Required:    false,
+									Optional:    false,
+									Computed:    true,
+									Description: "Name of the Machine local interface on which the neighbor was observed",
+								},
+								"name": schema.StringAttribute{
+									Required:    false,
+									Optional:    false,
+									Computed:    true,
+									Description: "System name advertised by the neighbor",
+								},
+								"description": schema.StringAttribute{
+									Required:    false,
+									Optional:    false,
+									Computed:    true,
+									Description: "System description advertised by the neighbor",
+								},
+								"ip_addresses": schema.ListAttribute{
+									ElementType: types.StringType,
+									Required:    false,
+									Optional:    false,
+									Computed:    true,
+									Description: "Management addresses advertised by the neighbor",
+								},
+								"chassis_id_type": schema.StringAttribute{
+									Required:    false,
+									Optional:    false,
+									Computed:    true,
+									Description: "LLDP chassis id subtype advertised by the neighbor (e.g. mac, local)",
+								},
+								"chassis_id_value": schema.StringAttribute{
+									Required:    false,
+									Optional:    false,
+									Computed:    true,
+									Description: "LLDP chassis id value advertised by the neighbor",
+								},
+								"remote_port_type": schema.StringAttribute{
+									Required:    false,
+									Optional:    false,
+									Computed:    true,
+									Description: "LLDP port id subtype advertised by the neighbor (e.g. ifname, mac)",
+								},
+								"remote_port_value": schema.StringAttribute{
+									Required:    false,
+									Optional:    false,
+									Computed:    true,
+									Description: "LLDP port id value advertised by the neighbor",
+								},
+								"med_inventory": schema.StringAttribute{
+									Required:    false,
+									Optional:    false,
+									Computed:    true,
+									Description: "LLDP-MED inventory advertised by the neighbor. Always present; null when the neighbor does not advertise one.",
+								},
+							},
+						},
+					},
 				},
 			},
 			"status": schema.StringAttribute{
 				Required:    false,
 				Optional:    false,
 				Computed:    true,
-				Description: "Status represents the status of the machine",
+				Description: "Machine status combines the observed Core lifecycle with REST Instance assignment. A Ready Machine becomes InUse when REST assigns it, and remains InUse if Core reports Ready while the REST assignment still exists. Error, Maintenance, Initializing, and other non-Ready states retain precedence. When Instance deletion clears the assignment, InUse returns to Ready only if the retained Core snapshot reports Ready; otherwise fresh Machine inventory establishes the next status. Ready is not a reservation and does not guarantee that a subsequent Instance creation will succeed.",
 			},
 			"is_usable_by_tenant": schema.BoolAttribute{
 				Required:    false,
 				Optional:    false,
 				Computed:    true,
-				Description: "Indicates whether the machine is usable by or currently in use by a tenant.",
+				Description: "Indicates whether the machine is usable by or currently in use by a tenant. It does not indicate that a Machine is available for Instance creation.",
 			},
 			"status_history": schema.ListNestedAttribute{
 				Required:    false,
@@ -985,6 +1015,12 @@ func (r *MachineResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Computed:    true,
 				Description: "Path parameter: machine_id.",
 			},
+			"source": schema.StringAttribute{
+				Required:    false,
+				Optional:    true,
+				Computed:    true,
+				Description: "Path parameter: source.",
+			},
 		},
 	}
 }
@@ -1015,7 +1051,7 @@ func (r *MachineResource) Read(ctx context.Context, req resource.ReadRequest, re
 		return
 	}
 
-	url := r.client.ResolvePath("/v2/org/{org}/nico/machine/{machineId}", map[string]string{"machineId": data.Id.ValueString()})
+	url := r.client.ResolvePath("/v2/org/{org}/nico/machine/{machineId}/health-report/{source}", map[string]string{"machineId": data.MachineId.ValueString(), "source": data.Id.ValueString()})
 	result, err := r.client.Get(ctx, url)
 	if err != nil {
 		resp.Diagnostics.AddError("Error reading Machine", err.Error())
@@ -1028,6 +1064,28 @@ func (r *MachineResource) Read(ctx context.Context, req resource.ReadRequest, re
 
 	data.Id = StringFromAPI(result["id"])
 	diags := resp.Diagnostics
+	if rawSlice_tags := StringSliceFromAPI(result["tags"]); rawSlice_tags != nil {
+		lv, d := types.ListValueFrom(ctx, types.StringType, rawSlice_tags)
+		diags.Append(d...)
+		data.Tags = lv
+	} else {
+		data.Tags = types.ListNull(types.StringType)
+	}
+	if rawSlice_allowed_tests := StringSliceFromAPI(result["allowedTests"]); rawSlice_allowed_tests != nil {
+		lv, d := types.ListValueFrom(ctx, types.StringType, rawSlice_allowed_tests)
+		diags.Append(d...)
+		data.AllowedTests = lv
+	} else {
+		data.AllowedTests = types.ListNull(types.StringType)
+	}
+	data.RunUnverifiedTests = BoolFromAPI(result["runUnverifiedTests"])
+	if rawSlice_contexts := StringSliceFromAPI(result["contexts"]); rawSlice_contexts != nil {
+		lv, d := types.ListValueFrom(ctx, types.StringType, rawSlice_contexts)
+		diags.Append(d...)
+		data.Contexts = lv
+	} else {
+		data.Contexts = types.ListNull(types.StringType)
+	}
 	data.InstanceTypeId = StringFromAPI(result["instanceTypeId"])
 	data.ClearInstanceType = BoolFromAPI(result["clearInstanceType"])
 	data.SetMaintenanceMode = BoolFromAPI(result["setMaintenanceMode"])
@@ -1132,6 +1190,7 @@ func (r *MachineResource) Read(ctx context.Context, req resource.ReadRequest, re
 	} else {
 		data.PlacementInRack = nil
 	}
+	data.ScoutVersion = StringFromAPI(result["scoutVersion"])
 	if rawObj_health, ok := result["health"].(map[string]interface{}); ok {
 		obj_health := &MachineHealth{}
 		obj_health.Source = StringFromAPI(rawObj_health["source"])
@@ -1145,11 +1204,13 @@ func (r *MachineResource) Read(ctx context.Context, req resource.ReadRequest, re
 	}
 	if rawObj_metadata, ok := result["metadata"].(map[string]interface{}); ok {
 		obj_metadata := &MachineMetadata{}
-		// dmiData: nested field — expand manually if needed
-		// bmcInfo: nested field — expand manually if needed
+		obj_metadata.DmiData = StringFromAPI(rawObj_metadata["dmiData"])
+		obj_metadata.BmcInfo = StringFromAPI(rawObj_metadata["bmcInfo"])
 		// gpus: nested field — expand manually if needed
 		// networkInterfaces: nested field — expand manually if needed
 		// infinibandInterfaces: nested field — expand manually if needed
+		obj_metadata.LifecycleState = StringFromAPI(rawObj_metadata["lifecycleState"])
+		// lldpNeighbors: nested field — expand manually if needed
 		_ = rawObj_metadata
 		data.Metadata = obj_metadata
 	} else {
@@ -1176,6 +1237,7 @@ func (r *MachineResource) Read(ctx context.Context, req resource.ReadRequest, re
 	data.Created = StringFromAPI(result["created"])
 	data.Updated = StringFromAPI(result["updated"])
 	data.MachineId = StringFromAPI(result["machine_id"])
+	data.Source = StringFromAPI(result["source"])
 	_ = diags
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
@@ -1228,7 +1290,7 @@ func (r *MachineResource) Update(ctx context.Context, req resource.UpdateRequest
 		body["healthIssue"] = m_health_issue
 	}
 
-	url := r.client.ResolvePath("/v2/org/{org}/nico/machine/{machineId}", map[string]string{"machineId": data.Id.ValueString()})
+	url := r.client.ResolvePath("/v2/org/{org}/nico/machine/{machineId}/health-report/{source}", map[string]string{"machineId": data.MachineId.ValueString(), "source": data.Id.ValueString()})
 	result, err := r.client.Patch(ctx, url, body)
 	if err != nil {
 		resp.Diagnostics.AddError("Error updating Machine", err.Error())
@@ -1237,6 +1299,28 @@ func (r *MachineResource) Update(ctx context.Context, req resource.UpdateRequest
 
 	data.Id = StringFromAPI(result["id"])
 	diags := resp.Diagnostics
+	if rawSlice_tags := StringSliceFromAPI(result["tags"]); rawSlice_tags != nil {
+		lv, d := types.ListValueFrom(ctx, types.StringType, rawSlice_tags)
+		diags.Append(d...)
+		data.Tags = lv
+	} else {
+		data.Tags = types.ListNull(types.StringType)
+	}
+	if rawSlice_allowed_tests := StringSliceFromAPI(result["allowedTests"]); rawSlice_allowed_tests != nil {
+		lv, d := types.ListValueFrom(ctx, types.StringType, rawSlice_allowed_tests)
+		diags.Append(d...)
+		data.AllowedTests = lv
+	} else {
+		data.AllowedTests = types.ListNull(types.StringType)
+	}
+	data.RunUnverifiedTests = BoolFromAPI(result["runUnverifiedTests"])
+	if rawSlice_contexts := StringSliceFromAPI(result["contexts"]); rawSlice_contexts != nil {
+		lv, d := types.ListValueFrom(ctx, types.StringType, rawSlice_contexts)
+		diags.Append(d...)
+		data.Contexts = lv
+	} else {
+		data.Contexts = types.ListNull(types.StringType)
+	}
 	data.InstanceTypeId = StringFromAPI(result["instanceTypeId"])
 	data.ClearInstanceType = BoolFromAPI(result["clearInstanceType"])
 	data.SetMaintenanceMode = BoolFromAPI(result["setMaintenanceMode"])
@@ -1341,6 +1425,7 @@ func (r *MachineResource) Update(ctx context.Context, req resource.UpdateRequest
 	} else {
 		data.PlacementInRack = nil
 	}
+	data.ScoutVersion = StringFromAPI(result["scoutVersion"])
 	if rawObj_health, ok := result["health"].(map[string]interface{}); ok {
 		obj_health := &MachineHealth{}
 		obj_health.Source = StringFromAPI(rawObj_health["source"])
@@ -1354,11 +1439,13 @@ func (r *MachineResource) Update(ctx context.Context, req resource.UpdateRequest
 	}
 	if rawObj_metadata, ok := result["metadata"].(map[string]interface{}); ok {
 		obj_metadata := &MachineMetadata{}
-		// dmiData: nested field — expand manually if needed
-		// bmcInfo: nested field — expand manually if needed
+		obj_metadata.DmiData = StringFromAPI(rawObj_metadata["dmiData"])
+		obj_metadata.BmcInfo = StringFromAPI(rawObj_metadata["bmcInfo"])
 		// gpus: nested field — expand manually if needed
 		// networkInterfaces: nested field — expand manually if needed
 		// infinibandInterfaces: nested field — expand manually if needed
+		obj_metadata.LifecycleState = StringFromAPI(rawObj_metadata["lifecycleState"])
+		// lldpNeighbors: nested field — expand manually if needed
 		_ = rawObj_metadata
 		data.Metadata = obj_metadata
 	} else {
@@ -1385,6 +1472,7 @@ func (r *MachineResource) Update(ctx context.Context, req resource.UpdateRequest
 	data.Created = StringFromAPI(result["created"])
 	data.Updated = StringFromAPI(result["updated"])
 	data.MachineId = StringFromAPI(result["machine_id"])
+	data.Source = StringFromAPI(result["source"])
 	_ = diags
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
@@ -1396,7 +1484,7 @@ func (r *MachineResource) Delete(ctx context.Context, req resource.DeleteRequest
 		return
 	}
 
-	url := r.client.ResolvePath("/v2/org/{org}/nico/machine/{machineId}", map[string]string{"machineId": data.Id.ValueString()})
+	url := r.client.ResolvePath("/v2/org/{org}/nico/machine/{machineId}/health-report/{source}", map[string]string{"machineId": data.MachineId.ValueString(), "source": data.Id.ValueString()})
 	err := r.client.Delete(ctx, url, nil)
 	if err != nil {
 		resp.Diagnostics.AddError("Error deleting Machine", err.Error())
@@ -1404,6 +1492,28 @@ func (r *MachineResource) Delete(ctx context.Context, req resource.DeleteRequest
 }
 
 func (r *MachineResource) populateModel(ctx context.Context, data *MachineResourceModel, result map[string]interface{}, diags diag.Diagnostics) {
+	if rawSlice_tags := StringSliceFromAPI(result["tags"]); rawSlice_tags != nil {
+		lv, d := types.ListValueFrom(ctx, types.StringType, rawSlice_tags)
+		diags.Append(d...)
+		data.Tags = lv
+	} else {
+		data.Tags = types.ListNull(types.StringType)
+	}
+	if rawSlice_allowed_tests := StringSliceFromAPI(result["allowedTests"]); rawSlice_allowed_tests != nil {
+		lv, d := types.ListValueFrom(ctx, types.StringType, rawSlice_allowed_tests)
+		diags.Append(d...)
+		data.AllowedTests = lv
+	} else {
+		data.AllowedTests = types.ListNull(types.StringType)
+	}
+	data.RunUnverifiedTests = BoolFromAPI(result["runUnverifiedTests"])
+	if rawSlice_contexts := StringSliceFromAPI(result["contexts"]); rawSlice_contexts != nil {
+		lv, d := types.ListValueFrom(ctx, types.StringType, rawSlice_contexts)
+		diags.Append(d...)
+		data.Contexts = lv
+	} else {
+		data.Contexts = types.ListNull(types.StringType)
+	}
 	data.InstanceTypeId = StringFromAPI(result["instanceTypeId"])
 	data.ClearInstanceType = BoolFromAPI(result["clearInstanceType"])
 	data.SetMaintenanceMode = BoolFromAPI(result["setMaintenanceMode"])
@@ -1508,6 +1618,7 @@ func (r *MachineResource) populateModel(ctx context.Context, data *MachineResour
 	} else {
 		data.PlacementInRack = nil
 	}
+	data.ScoutVersion = StringFromAPI(result["scoutVersion"])
 	if rawObj_health, ok := result["health"].(map[string]interface{}); ok {
 		obj_health := &MachineHealth{}
 		obj_health.Source = StringFromAPI(rawObj_health["source"])
@@ -1521,11 +1632,13 @@ func (r *MachineResource) populateModel(ctx context.Context, data *MachineResour
 	}
 	if rawObj_metadata, ok := result["metadata"].(map[string]interface{}); ok {
 		obj_metadata := &MachineMetadata{}
-		// dmiData: nested field — expand manually if needed
-		// bmcInfo: nested field — expand manually if needed
+		obj_metadata.DmiData = StringFromAPI(rawObj_metadata["dmiData"])
+		obj_metadata.BmcInfo = StringFromAPI(rawObj_metadata["bmcInfo"])
 		// gpus: nested field — expand manually if needed
 		// networkInterfaces: nested field — expand manually if needed
 		// infinibandInterfaces: nested field — expand manually if needed
+		obj_metadata.LifecycleState = StringFromAPI(rawObj_metadata["lifecycleState"])
+		// lldpNeighbors: nested field — expand manually if needed
 		_ = rawObj_metadata
 		data.Metadata = obj_metadata
 	} else {
@@ -1552,5 +1665,6 @@ func (r *MachineResource) populateModel(ctx context.Context, data *MachineResour
 	data.Created = StringFromAPI(result["created"])
 	data.Updated = StringFromAPI(result["updated"])
 	data.MachineId = StringFromAPI(result["machine_id"])
+	data.Source = StringFromAPI(result["source"])
 	_ = diags
 }

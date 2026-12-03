@@ -26,22 +26,29 @@ type ExpectedSwitchDataSource struct {
 }
 
 type ExpectedSwitchDataSourceModel struct {
-	Id                 types.String `tfsdk:"id"`
-	SiteId             types.String `tfsdk:"site_id"`
-	BmcMacAddress      types.String `tfsdk:"bmc_mac_address"`
-	SwitchSerialNumber types.String `tfsdk:"switch_serial_number"`
-	RackId             types.String `tfsdk:"rack_id"`
-	BmcIpAddress       types.String `tfsdk:"bmc_ip_address"`
-	Name               types.String `tfsdk:"name"`
-	Manufacturer       types.String `tfsdk:"manufacturer"`
-	Model              types.String `tfsdk:"model"`
-	Description        types.String `tfsdk:"description"`
-	SlotId             types.Int64  `tfsdk:"slot_id"`
-	TrayIdx            types.Int64  `tfsdk:"tray_idx"`
-	HostId             types.Int64  `tfsdk:"host_id"`
-	Labels             types.Map    `tfsdk:"labels"`
-	Created            types.String `tfsdk:"created"`
-	Updated            types.String `tfsdk:"updated"`
+	Id                 types.String                         `tfsdk:"id"`
+	SiteId             types.String                         `tfsdk:"site_id"`
+	BmcMacAddress      types.String                         `tfsdk:"bmc_mac_address"`
+	SwitchSerialNumber types.String                         `tfsdk:"switch_serial_number"`
+	NvosInterfaces     []ExpectedSwitchDsNvosInterfacesItem `tfsdk:"nvos_interfaces"`
+	NvosMacAddresses   types.List                           `tfsdk:"nvos_mac_addresses"`
+	RackId             types.String                         `tfsdk:"rack_id"`
+	BmcIpAddress       types.String                         `tfsdk:"bmc_ip_address"`
+	Name               types.String                         `tfsdk:"name"`
+	Manufacturer       types.String                         `tfsdk:"manufacturer"`
+	Model              types.String                         `tfsdk:"model"`
+	Description        types.String                         `tfsdk:"description"`
+	SlotId             types.Int64                          `tfsdk:"slot_id"`
+	TrayIdx            types.Int64                          `tfsdk:"tray_idx"`
+	HostId             types.Int64                          `tfsdk:"host_id"`
+	Labels             types.Map                            `tfsdk:"labels"`
+	Created            types.String                         `tfsdk:"created"`
+	Updated            types.String                         `tfsdk:"updated"`
+}
+
+type ExpectedSwitchDsNvosInterfacesItem struct {
+	MacAddress types.String `tfsdk:"mac_address"`
+	IsPrimary  types.Bool   `tfsdk:"is_primary"`
 }
 
 func (d *ExpectedSwitchDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
@@ -70,6 +77,35 @@ func (d *ExpectedSwitchDataSource) Schema(_ context.Context, _ datasource.Schema
 				Optional:    false,
 				Computed:    true,
 				Description: "Serial number of the Expected Switch",
+			},
+			"nvos_interfaces": schema.ListNestedAttribute{
+				Required:    false,
+				Optional:    false,
+				Computed:    true,
+				Description: "NVOS ethernet ports of the Expected Switch, with the primary (eth0) port flagged. Array order is not stable across inventory synchronization; identify ports by MAC and use isPrimary for selection.",
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"mac_address": schema.StringAttribute{
+							Required:    false,
+							Optional:    false,
+							Computed:    true,
+							Description: "MAC address of this NVOS ethernet port.",
+						},
+						"is_primary": schema.BoolAttribute{
+							Required:    false,
+							Optional:    false,
+							Computed:    true,
+							Description: "Whether this port is the primary (eth0) NVOS port that NICo manages through RMS. At most one port per switch can be primary; when no port is marked, the first port on a multi-port switch defaults to primary and a single-port switch is always its own primary.",
+						},
+					},
+				},
+			},
+			"nvos_mac_addresses": schema.ListAttribute{
+				ElementType: types.StringType,
+				Required:    false,
+				Optional:    false,
+				Computed:    true,
+				Description: "Deprecated flat NVOS MAC list retained for v2 compatibility. Use `nvosInterfaces`. Responses emit both fields, and this array contains the same MACs in the same order as `nvosInterfaces`.",
 			},
 			"rack_id": schema.StringAttribute{
 				Required:    false,
@@ -185,6 +221,27 @@ func (d *ExpectedSwitchDataSource) Read(ctx context.Context, req datasource.Read
 		diags := resp.Diagnostics
 		data.BmcMacAddress = StringFromAPI(result["bmcMacAddress"])
 		data.SwitchSerialNumber = StringFromAPI(result["switchSerialNumber"])
+		if rawItems_nvos_interfaces, ok := result["nvosInterfaces"].([]interface{}); ok && rawItems_nvos_interfaces != nil {
+			items_nvos_interfaces := make([]ExpectedSwitchDsNvosInterfacesItem, len(rawItems_nvos_interfaces))
+			for i_nvos_interfaces, raw_nvos_interfaces := range rawItems_nvos_interfaces {
+				m_nvos_interfaces, _ := raw_nvos_interfaces.(map[string]interface{})
+				if m_nvos_interfaces == nil {
+					m_nvos_interfaces = map[string]interface{}{}
+				}
+				items_nvos_interfaces[i_nvos_interfaces].MacAddress = StringFromAPI(m_nvos_interfaces["macAddress"])
+				items_nvos_interfaces[i_nvos_interfaces].IsPrimary = BoolFromAPI(m_nvos_interfaces["isPrimary"])
+			}
+			data.NvosInterfaces = items_nvos_interfaces
+		} else {
+			data.NvosInterfaces = nil
+		}
+		if rawSlice_nvos_mac_addresses := StringSliceFromAPI(result["nvosMacAddresses"]); rawSlice_nvos_mac_addresses != nil {
+			lv, d := types.ListValueFrom(ctx, types.StringType, rawSlice_nvos_mac_addresses)
+			diags.Append(d...)
+			data.NvosMacAddresses = lv
+		} else {
+			data.NvosMacAddresses = types.ListNull(types.StringType)
+		}
 		data.RackId = StringFromAPI(result["rackId"])
 		data.BmcIpAddress = StringFromAPI(result["bmcIpAddress"])
 		data.Name = StringFromAPI(result["name"])
@@ -205,7 +262,7 @@ func (d *ExpectedSwitchDataSource) Read(ctx context.Context, req datasource.Read
 		data.Updated = StringFromAPI(result["updated"])
 		_ = diags
 	} else if true {
-		url := d.client.ResolvePath("/v2/org/{org}/nico/expected-switch", map[string]string{})
+		url := d.client.ResolvePath("/v2/org/{org}/nico/expected-switch/all", map[string]string{})
 		items, err := d.client.List(ctx, url, map[string]string{})
 		if err != nil {
 			resp.Diagnostics.AddError("Error listing Expected Switch", err.Error())
@@ -217,6 +274,27 @@ func (d *ExpectedSwitchDataSource) Read(ctx context.Context, req datasource.Read
 			diags := resp.Diagnostics
 			data.BmcMacAddress = StringFromAPI(result["bmcMacAddress"])
 			data.SwitchSerialNumber = StringFromAPI(result["switchSerialNumber"])
+			if rawItems_nvos_interfaces, ok := result["nvosInterfaces"].([]interface{}); ok && rawItems_nvos_interfaces != nil {
+				items_nvos_interfaces := make([]ExpectedSwitchDsNvosInterfacesItem, len(rawItems_nvos_interfaces))
+				for i_nvos_interfaces, raw_nvos_interfaces := range rawItems_nvos_interfaces {
+					m_nvos_interfaces, _ := raw_nvos_interfaces.(map[string]interface{})
+					if m_nvos_interfaces == nil {
+						m_nvos_interfaces = map[string]interface{}{}
+					}
+					items_nvos_interfaces[i_nvos_interfaces].MacAddress = StringFromAPI(m_nvos_interfaces["macAddress"])
+					items_nvos_interfaces[i_nvos_interfaces].IsPrimary = BoolFromAPI(m_nvos_interfaces["isPrimary"])
+				}
+				data.NvosInterfaces = items_nvos_interfaces
+			} else {
+				data.NvosInterfaces = nil
+			}
+			if rawSlice_nvos_mac_addresses := StringSliceFromAPI(result["nvosMacAddresses"]); rawSlice_nvos_mac_addresses != nil {
+				lv, d := types.ListValueFrom(ctx, types.StringType, rawSlice_nvos_mac_addresses)
+				diags.Append(d...)
+				data.NvosMacAddresses = lv
+			} else {
+				data.NvosMacAddresses = types.ListNull(types.StringType)
+			}
 			data.RackId = StringFromAPI(result["rackId"])
 			data.BmcIpAddress = StringFromAPI(result["bmcIpAddress"])
 			data.Name = StringFromAPI(result["name"])
@@ -245,6 +323,27 @@ func (d *ExpectedSwitchDataSource) Read(ctx context.Context, req datasource.Read
 func (d *ExpectedSwitchDataSource) populateModel(ctx context.Context, data *ExpectedSwitchDataSourceModel, result map[string]interface{}, diags diag.Diagnostics) {
 	data.BmcMacAddress = StringFromAPI(result["bmcMacAddress"])
 	data.SwitchSerialNumber = StringFromAPI(result["switchSerialNumber"])
+	if rawItems_nvos_interfaces, ok := result["nvosInterfaces"].([]interface{}); ok && rawItems_nvos_interfaces != nil {
+		items_nvos_interfaces := make([]ExpectedSwitchDsNvosInterfacesItem, len(rawItems_nvos_interfaces))
+		for i_nvos_interfaces, raw_nvos_interfaces := range rawItems_nvos_interfaces {
+			m_nvos_interfaces, _ := raw_nvos_interfaces.(map[string]interface{})
+			if m_nvos_interfaces == nil {
+				m_nvos_interfaces = map[string]interface{}{}
+			}
+			items_nvos_interfaces[i_nvos_interfaces].MacAddress = StringFromAPI(m_nvos_interfaces["macAddress"])
+			items_nvos_interfaces[i_nvos_interfaces].IsPrimary = BoolFromAPI(m_nvos_interfaces["isPrimary"])
+		}
+		data.NvosInterfaces = items_nvos_interfaces
+	} else {
+		data.NvosInterfaces = nil
+	}
+	if rawSlice_nvos_mac_addresses := StringSliceFromAPI(result["nvosMacAddresses"]); rawSlice_nvos_mac_addresses != nil {
+		lv, d := types.ListValueFrom(ctx, types.StringType, rawSlice_nvos_mac_addresses)
+		diags.Append(d...)
+		data.NvosMacAddresses = lv
+	} else {
+		data.NvosMacAddresses = types.ListNull(types.StringType)
+	}
 	data.RackId = StringFromAPI(result["rackId"])
 	data.BmcIpAddress = StringFromAPI(result["bmcIpAddress"])
 	data.Name = StringFromAPI(result["name"])

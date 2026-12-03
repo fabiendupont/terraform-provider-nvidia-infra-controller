@@ -88,7 +88,7 @@ func (d *ExpectedRackGroupDataSource) Schema(_ context.Context, _ datasource.Sch
 				Required:    false,
 				Optional:    false,
 				Computed:    true,
-				Description: "Rack fabric protocol. Null only for declarations created before protocol became required.",
+				Description: "Rack fabric protocol, or null when unspecified.",
 			},
 			"racks": schema.ListNestedAttribute{
 				Required:    false,
