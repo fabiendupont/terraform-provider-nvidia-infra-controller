@@ -26,63 +26,75 @@ type InstanceDataSource struct {
 }
 
 type InstanceDataSourceModel struct {
-	Id                                     types.String                                   `tfsdk:"id"`
-	InfrastructureProviderId               types.String                                   `tfsdk:"infrastructure_provider_id"`
-	SiteId                                 types.String                                   `tfsdk:"site_id"`
-	VpcId                                  types.String                                   `tfsdk:"vpc_id"`
-	InstanceTypeId                         types.String                                   `tfsdk:"instance_type_id"`
-	OperatingSystemId                      types.String                                   `tfsdk:"operating_system_id"`
-	MachineId                              types.String                                   `tfsdk:"machine_id"`
-	Name                                   types.String                                   `tfsdk:"name"`
-	Status                                 types.String                                   `tfsdk:"status"`
-	IpAddress                              types.String                                   `tfsdk:"ip_address"`
-	Query                                  types.String                                   `tfsdk:"query"`
-	NetworkSecurityGroupId                 types.String                                   `tfsdk:"network_security_group_id"`
-	Description                            types.String                                   `tfsdk:"description"`
-	TenantId                               types.String                                   `tfsdk:"tenant_id"`
-	SecondaryVpcIds                        types.List                                     `tfsdk:"secondary_vpc_ids"`
-	PowerProfile                           types.String                                   `tfsdk:"power_profile"`
-	NetworkSecurityGroupPropagationDetails types.String                                   `tfsdk:"network_security_group_propagation_details"`
-	NetworkSecurityGroupInherited          types.Bool                                     `tfsdk:"network_security_group_inherited"`
-	ControllerInstanceId                   types.String                                   `tfsdk:"controller_instance_id"`
-	IpxeScript                             types.String                                   `tfsdk:"ipxe_script"`
-	AlwaysBootWithCustomIpxe               types.Bool                                     `tfsdk:"always_boot_with_custom_ipxe"`
-	PhoneHomeEnabled                       types.Bool                                     `tfsdk:"phone_home_enabled"`
-	UserData                               types.String                                   `tfsdk:"user_data"`
-	Labels                                 types.Map                                      `tfsdk:"labels"`
-	IsUpdatePending                        types.Bool                                     `tfsdk:"is_update_pending"`
-	SerialConsoleUrl                       types.String                                   `tfsdk:"serial_console_url"`
-	AutoNetwork                            types.Bool                                     `tfsdk:"auto_network"`
-	Interfaces                             []InstanceDsInterfacesItem                     `tfsdk:"interfaces"`
-	InfinibandInterfaces                   []InstanceDsInfinibandInterfacesItem           `tfsdk:"infiniband_interfaces"`
-	SpectrumXAttachments                   []InstanceDsSpectrumXAttachmentsItem           `tfsdk:"spectrum_x_attachments"`
-	NvLinkInterfaces                       []InstanceDsNvLinkInterfacesItem               `tfsdk:"nv_link_interfaces"`
-	DpuExtensionServiceDeployments         []InstanceDsDpuExtensionServiceDeploymentsItem `tfsdk:"dpu_extension_service_deployments"`
-	SshKeyGroupIds                         types.List                                     `tfsdk:"ssh_key_group_ids"`
-	SshKeyGroups                           []InstanceDsSshKeyGroupsItem                   `tfsdk:"ssh_key_groups"`
-	TpmEkCertificate                       types.String                                   `tfsdk:"tpm_ek_certificate"`
-	StatusHistory                          []InstanceDsStatusHistoryItem                  `tfsdk:"status_history"`
-	Deprecations                           []InstanceDsDeprecationsItem                   `tfsdk:"deprecations"`
-	Created                                types.String                                   `tfsdk:"created"`
-	Updated                                types.String                                   `tfsdk:"updated"`
+	Id                                     types.String                                      `tfsdk:"id"`
+	InfrastructureProviderId               types.String                                      `tfsdk:"infrastructure_provider_id"`
+	SiteId                                 types.String                                      `tfsdk:"site_id"`
+	VpcId                                  types.String                                      `tfsdk:"vpc_id"`
+	InstanceTypeId                         types.String                                      `tfsdk:"instance_type_id"`
+	OperatingSystemId                      types.String                                      `tfsdk:"operating_system_id"`
+	MachineId                              types.String                                      `tfsdk:"machine_id"`
+	Name                                   types.String                                      `tfsdk:"name"`
+	Status                                 types.String                                      `tfsdk:"status"`
+	IpAddress                              types.String                                      `tfsdk:"ip_address"`
+	Query                                  types.String                                      `tfsdk:"query"`
+	NetworkSecurityGroupId                 types.String                                      `tfsdk:"network_security_group_id"`
+	Description                            types.String                                      `tfsdk:"description"`
+	TenantId                               types.String                                      `tfsdk:"tenant_id"`
+	SecondaryVpcIds                        types.List                                        `tfsdk:"secondary_vpc_ids"`
+	NetworkSecurityGroupPropagationDetails *InstanceDsNetworkSecurityGroupPropagationDetails `tfsdk:"network_security_group_propagation_details"`
+	NetworkSecurityGroupInherited          types.Bool                                        `tfsdk:"network_security_group_inherited"`
+	ControllerInstanceId                   types.String                                      `tfsdk:"controller_instance_id"`
+	IpxeScript                             types.String                                      `tfsdk:"ipxe_script"`
+	AlwaysBootWithCustomIpxe               types.Bool                                        `tfsdk:"always_boot_with_custom_ipxe"`
+	PhoneHomeEnabled                       types.Bool                                        `tfsdk:"phone_home_enabled"`
+	UserData                               types.String                                      `tfsdk:"user_data"`
+	Labels                                 types.Map                                         `tfsdk:"labels"`
+	IsUpdatePending                        types.Bool                                        `tfsdk:"is_update_pending"`
+	SerialConsoleUrl                       types.String                                      `tfsdk:"serial_console_url"`
+	AutoNetwork                            types.Bool                                        `tfsdk:"auto_network"`
+	Interfaces                             []InstanceDsInterfacesItem                        `tfsdk:"interfaces"`
+	InfinibandInterfaces                   []InstanceDsInfinibandInterfacesItem              `tfsdk:"infiniband_interfaces"`
+	NvLinkInterfaces                       []InstanceDsNvLinkInterfacesItem                  `tfsdk:"nv_link_interfaces"`
+	DpuExtensionServiceDeployments         []InstanceDsDpuExtensionServiceDeploymentsItem    `tfsdk:"dpu_extension_service_deployments"`
+	SshKeyGroupIds                         types.List                                        `tfsdk:"ssh_key_group_ids"`
+	SshKeyGroups                           []InstanceDsSshKeyGroupsItem                      `tfsdk:"ssh_key_groups"`
+	TpmEkCertificate                       types.String                                      `tfsdk:"tpm_ek_certificate"`
+	StatusHistory                          []InstanceDsStatusHistoryItem                     `tfsdk:"status_history"`
+	Deprecations                           []InstanceDsDeprecationsItem                      `tfsdk:"deprecations"`
+	Created                                types.String                                      `tfsdk:"created"`
+	Updated                                types.String                                      `tfsdk:"updated"`
+}
+
+type InstanceDsNetworkSecurityGroupPropagationDetails struct {
+	ObjectId                types.String                                                       `tfsdk:"object_id"`
+	DetailedStatus          types.String                                                       `tfsdk:"detailed_status"`
+	Status                  types.String                                                       `tfsdk:"status"`
+	Details                 types.String                                                       `tfsdk:"details"`
+	UnpropagatedInstanceIds types.List                                                         `tfsdk:"unpropagated_instance_ids"`
+	RelatedInstanceIds      types.List                                                         `tfsdk:"related_instance_ids"`
+	Deprecations            []InstanceDsNetworkSecurityGroupPropagationDetailsDeprecationsItem `tfsdk:"deprecations"`
+}
+
+type InstanceDsNetworkSecurityGroupPropagationDetailsDeprecationsItem struct {
+	Attribute    types.String `tfsdk:"attribute"`
+	QueryParam   types.String `tfsdk:"query_param"`
+	Endpoint     types.String `tfsdk:"endpoint"`
+	ReplacedBy   types.String `tfsdk:"replaced_by"`
+	TakeActionBy types.String `tfsdk:"take_action_by"`
+	Notice       types.String `tfsdk:"notice"`
 }
 
 type InstanceDsInterfacesItem struct {
 	Id                   types.String `tfsdk:"id"`
 	InstanceId           types.String `tfsdk:"instance_id"`
-	InstanceTenantId     types.String `tfsdk:"instance_tenant_id"`
-	VpcTenantId          types.String `tfsdk:"vpc_tenant_id"`
 	SubnetId             types.String `tfsdk:"subnet_id"`
 	VpcPrefixId          types.String `tfsdk:"vpc_prefix_id"`
-	VpcId                types.String `tfsdk:"vpc_id"`
-	IpFamilies           types.List   `tfsdk:"ip_families"`
 	IsPhysical           types.Bool   `tfsdk:"is_physical"`
 	Device               types.String `tfsdk:"device"`
 	DeviceInstance       types.Int64  `tfsdk:"device_instance"`
 	VirtualFunctionId    types.Int64  `tfsdk:"virtual_function_id"`
 	MacAddress           types.String `tfsdk:"mac_address"`
 	IpAddresses          types.List   `tfsdk:"ip_addresses"`
-	IpPrefixes           types.List   `tfsdk:"ip_prefixes"`
 	RequestedIpAddress   types.String `tfsdk:"requested_ip_address"`
 	InlineRoutingProfile types.String `tfsdk:"inline_routing_profile"`
 	Status               types.String `tfsdk:"status"`
@@ -103,32 +115,6 @@ type InstanceDsInfinibandInterfacesItem struct {
 	Status            types.String `tfsdk:"status"`
 	Created           types.String `tfsdk:"created"`
 	Updated           types.String `tfsdk:"updated"`
-}
-
-type InstanceDsSpectrumXAttachmentsItem struct {
-	Id                   types.String                                          `tfsdk:"id"`
-	InstanceId           types.String                                          `tfsdk:"instance_id"`
-	SpectrumXPartitionId types.String                                          `tfsdk:"spectrum_x_partition_id"`
-	SpectrumXPartition   *InstanceDsSpectrumXAttachmentsItemSpectrumXPartition `tfsdk:"spectrum_x_partition"`
-	Device               types.String                                          `tfsdk:"device"`
-	DeviceInstance       types.Int64                                           `tfsdk:"device_instance"`
-	AttachmentType       types.String                                          `tfsdk:"attachment_type"`
-	VirtualFunctionId    types.Int64                                           `tfsdk:"virtual_function_id"`
-	BridgeName           types.String                                          `tfsdk:"bridge_name"`
-	OvnNetworkName       types.String                                          `tfsdk:"ovn_network_name"`
-	MacAddress           types.String                                          `tfsdk:"mac_address"`
-	IpAddress            types.String                                          `tfsdk:"ip_address"`
-	Status               types.String                                          `tfsdk:"status"`
-	Created              types.String                                          `tfsdk:"created"`
-	Updated              types.String                                          `tfsdk:"updated"`
-}
-
-type InstanceDsSpectrumXAttachmentsItemSpectrumXPartition struct {
-	Id     types.String `tfsdk:"id"`
-	Name   types.String `tfsdk:"name"`
-	SiteId types.String `tfsdk:"site_id"`
-	Vni    types.Int64  `tfsdk:"vni"`
-	Status types.String `tfsdk:"status"`
 }
 
 type InstanceDsNvLinkInterfacesItem struct {
@@ -166,19 +152,66 @@ type InstanceDsDpuExtensionServiceDeploymentsItemDpuExtensionService struct {
 	Id            types.String `tfsdk:"id"`
 	Name          types.String `tfsdk:"name"`
 	ServiceType   types.String `tfsdk:"service_type"`
-	DpuTarget     types.String `tfsdk:"dpu_target"`
 	LatestVersion types.String `tfsdk:"latest_version"`
 	Status        types.String `tfsdk:"status"`
 }
 
 type InstanceDsSshKeyGroupsItem struct {
+	Id               types.String                                     `tfsdk:"id"`
+	Name             types.String                                     `tfsdk:"name"`
+	Description      types.String                                     `tfsdk:"description"`
+	Org              types.String                                     `tfsdk:"org"`
+	TenantId         types.String                                     `tfsdk:"tenant_id"`
+	Version          types.String                                     `tfsdk:"version"`
+	SshKeys          []InstanceDsSshKeyGroupsItemSshKeysItem          `tfsdk:"ssh_keys"`
+	SiteAssociations []InstanceDsSshKeyGroupsItemSiteAssociationsItem `tfsdk:"site_associations"`
+	Status           types.String                                     `tfsdk:"status"`
+	StatusHistory    []InstanceDsSshKeyGroupsItemStatusHistoryItem    `tfsdk:"status_history"`
+	Created          types.String                                     `tfsdk:"created"`
+	Updated          types.String                                     `tfsdk:"updated"`
+}
+
+type InstanceDsSshKeyGroupsItemSshKeysItem struct {
 	Id          types.String `tfsdk:"id"`
 	Name        types.String `tfsdk:"name"`
-	Description types.String `tfsdk:"description"`
-	Version     types.String `tfsdk:"version"`
-	Status      types.String `tfsdk:"status"`
+	Org         types.String `tfsdk:"org"`
+	TenantId    types.String `tfsdk:"tenant_id"`
+	Fingerprint types.String `tfsdk:"fingerprint"`
 	Created     types.String `tfsdk:"created"`
 	Updated     types.String `tfsdk:"updated"`
+}
+
+type InstanceDsSshKeyGroupsItemSiteAssociationsItem struct {
+	Site    *InstanceDsSshKeyGroupsItemSiteAssociationsItemSite `tfsdk:"site"`
+	Status  types.String                                        `tfsdk:"status"`
+	Version types.String                                        `tfsdk:"version"`
+	Created types.String                                        `tfsdk:"created"`
+	Updated types.String                                        `tfsdk:"updated"`
+}
+
+type InstanceDsSshKeyGroupsItemSiteAssociationsItemSite struct {
+	Id                       types.String                                                    `tfsdk:"id"`
+	Name                     types.String                                                    `tfsdk:"name"`
+	InfrastructureProviderId types.String                                                    `tfsdk:"infrastructure_provider_id"`
+	IsSerialConsoleEnabled   types.Bool                                                      `tfsdk:"is_serial_console_enabled"`
+	IsOnline                 types.Bool                                                      `tfsdk:"is_online"`
+	Capabilities             *InstanceDsSshKeyGroupsItemSiteAssociationsItemSiteCapabilities `tfsdk:"capabilities"`
+	Status                   types.String                                                    `tfsdk:"status"`
+}
+
+type InstanceDsSshKeyGroupsItemSiteAssociationsItemSiteCapabilities struct {
+	NativeNetworking          types.Bool `tfsdk:"native_networking"`
+	NetworkSecurityGroup      types.Bool `tfsdk:"network_security_group"`
+	NvLinkPartition           types.Bool `tfsdk:"nv_link_partition"`
+	Flow                      types.Bool `tfsdk:"flow"`
+	ImageBasedOperatingSystem types.Bool `tfsdk:"image_based_operating_system"`
+}
+
+type InstanceDsSshKeyGroupsItemStatusHistoryItem struct {
+	Status  types.String `tfsdk:"status"`
+	Message types.String `tfsdk:"message"`
+	Created types.String `tfsdk:"created"`
+	Updated types.String `tfsdk:"updated"`
 }
 
 type InstanceDsStatusHistoryItem struct {
@@ -210,7 +243,7 @@ func (d *InstanceDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 				Required:    false,
 				Optional:    true,
 				Computed:    true,
-				Description: "Filter by Infrastructure Provider ID. Deprecated: Instances will no longer be filtered by Infrastructure Provider; results are scoped to the org's Tenant. Use the siteId parameter to scope results to a specific Infrastructure Provider's Sites.",
+				Description: "Filter by Infrastructure Provider ID",
 			},
 			"site_id": schema.StringAttribute{
 				Required:    false,
@@ -291,17 +324,97 @@ func (d *InstanceDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 				Computed:    true,
 				Description: "IDs of VPCs attached to the Instance through non-primary interfaces",
 			},
-			"power_profile": schema.StringAttribute{
+			"network_security_group_propagation_details": schema.SingleNestedAttribute{
 				Required:    false,
 				Optional:    false,
 				Computed:    true,
-				Description: "External power provisioning profile associated with the Instance.",
-			},
-			"network_security_group_propagation_details": schema.StringAttribute{
-				Required:    false,
-				Optional:    false,
-				Computed:    true,
-				Description: "Network Security Group propagation details. Null when no details are available, including when no Network Security Group is attached or inherited.",
+				Description: "Propagation details for the attached Network Security Group",
+				Attributes: map[string]schema.Attribute{
+					"object_id": schema.StringAttribute{
+						Required:    false,
+						Optional:    false,
+						Computed:    true,
+						Description: "The ID of the object (VPC/Instance etc.)",
+					},
+					"detailed_status": schema.StringAttribute{
+						Required:    false,
+						Optional:    false,
+						Computed:    true,
+						Description: "The detailed propagation status that was actually returned from NICo",
+					},
+					"status": schema.StringAttribute{
+						Required:    false,
+						Optional:    false,
+						Computed:    true,
+						Description: "The simplified propagation status that reduces the actual status to just a few values",
+					},
+					"details": schema.StringAttribute{
+						Required:    false,
+						Optional:    false,
+						Computed:    true,
+						Description: "Additional details for the status",
+					},
+					"unpropagated_instance_ids": schema.ListAttribute{
+						ElementType: types.StringType,
+						Required:    false,
+						Optional:    false,
+						Computed:    true,
+						Description: "IDs of Instances associated with the object that have not yet updated their Network Security Group rules",
+					},
+					"related_instance_ids": schema.ListAttribute{
+						ElementType: types.StringType,
+						Required:    false,
+						Optional:    false,
+						Computed:    true,
+						Description: "IDs of the instances involved in determining the propagation status",
+					},
+					"deprecations": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    false,
+						Computed:    true,
+						Description: "Deprecations active for this resource. Returned only if there are active deprecations.",
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"attribute": schema.StringAttribute{
+									Required:    false,
+									Optional:    false,
+									Computed:    true,
+									Description: "Name of the attribute that is deprecated. Omitted if queryParam or endpoint is being deprecated.",
+								},
+								"query_param": schema.StringAttribute{
+									Required:    false,
+									Optional:    false,
+									Computed:    true,
+									Description: "Query parameter that is deprecated. Omitted if attribute or endpoint is being deprecated.",
+								},
+								"endpoint": schema.StringAttribute{
+									Required:    false,
+									Optional:    false,
+									Computed:    true,
+									Description: "API endpoint that is deprecated. Omitted if attribute or queryParam is being deprecated.",
+								},
+								"replaced_by": schema.StringAttribute{
+									Required:    false,
+									Optional:    false,
+									Computed:    true,
+									Description: "Name of the attribute, query parameter, or endpoint that replaces the deprecated item. Omitted if no replacement is available.",
+								},
+								"take_action_by": schema.StringAttribute{
+									Required:    false,
+									Optional:    false,
+									Computed:    true,
+									Description: "Date/time by which clients should migrate away from the deprecated API surface",
+								},
+								"notice": schema.StringAttribute{
+									Required:    false,
+									Optional:    false,
+									Computed:    true,
+									Description: "Message describing the deprecation",
+								},
+							},
+						},
+					},
+				},
 			},
 			"network_security_group_inherited": schema.BoolAttribute{
 				Required:    false,
@@ -383,18 +496,6 @@ func (d *InstanceDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 							Computed:    true,
 							Description: "ID of the associated Instance",
 						},
-						"instance_tenant_id": schema.StringAttribute{
-							Required:    false,
-							Optional:    false,
-							Computed:    true,
-							Description: "ID of the Tenant that owns the associated Instance when it differs from the selected VPC or VPC Prefix owner; null when the owners match",
-						},
-						"vpc_tenant_id": schema.StringAttribute{
-							Required:    false,
-							Optional:    false,
-							Computed:    true,
-							Description: "ID of the Tenant that owns the selected VPC or VPC Prefix when it differs from the Instance owner; null when the owners match",
-						},
 						"subnet_id": schema.StringAttribute{
 							Required:    false,
 							Optional:    false,
@@ -405,26 +506,13 @@ func (d *InstanceDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 							Required:    false,
 							Optional:    false,
 							Computed:    true,
-							Description: "ID of the VPC Prefix explicitly selected by the caller",
-						},
-						"vpc_id": schema.StringAttribute{
-							Required:    false,
-							Optional:    false,
-							Computed:    true,
-							Description: "ID of the VPC from which the Controller selects a prefix",
-						},
-						"ip_families": schema.ListAttribute{
-							ElementType: types.StringType,
-							Required:    false,
-							Optional:    false,
-							Computed:    true,
-							Description: "Address families requested for Controller prefix selection",
+							Description: "ID of the associated VPCPrefix",
 						},
 						"is_physical": schema.BoolAttribute{
 							Required:    false,
 							Optional:    false,
 							Computed:    true,
-							Description: "Indicates whether the network is bound on a physical Interface",
+							Description: "IsPhysical indicates whether the Subnet is bound on a physical Interface",
 						},
 						"device": schema.StringAttribute{
 							Required:    false,
@@ -457,24 +545,17 @@ func (d *InstanceDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 							Computed:    true,
 							Description: "A list of IPv4 or IPv6 addresses",
 						},
-						"ip_prefixes": schema.ListAttribute{
-							ElementType: types.StringType,
-							Required:    false,
-							Optional:    false,
-							Computed:    true,
-							Description: "Reported IPv4 or IPv6 prefixes in CIDR notation, ordered IPv4 before IPv6. This list is independent of `ipAddresses`; SLAAC can report an IPv6 prefix without a fixed host address. Match prefixes and addresses by address family, not list position. Empty when no prefixes are available.",
-						},
 						"requested_ip_address": schema.StringAttribute{
 							Required:    false,
 							Optional:    false,
 							Computed:    true,
-							Description: "Explicitly requested IP address for the interface. This is only used with an explicit `vpcPrefixId` and is not valid with `subnetId` or VPC-selected interfaces. The least-significant host bit must be 1.",
+							Description: "Explicitly requested IP address for the interface. This is only used for VPC Prefix-based interfaces and is not valid for Subnet-based interfaces. The least-significant host bit must be 1.",
 						},
 						"inline_routing_profile": schema.StringAttribute{
 							Required:    false,
 							Optional:    false,
 							Computed:    true,
-							Description: "Inline interface-local routing profile options. Only valid for VPC-backed interfaces.",
+							Description: "Inline interface-local routing profile options. Only valid for VPC Prefix-based interfaces.",
 						},
 						"status": schema.StringAttribute{
 							Required:    false,
@@ -579,143 +660,11 @@ func (d *InstanceDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 					},
 				},
 			},
-			"spectrum_x_attachments": schema.ListNestedAttribute{
-				Required:    false,
-				Optional:    false,
-				Computed:    true,
-				Description: "SpectrumXAttachments are list of the SpectrumXAttachment associated with the Instance",
-				NestedObject: schema.NestedAttributeObject{
-					Attributes: map[string]schema.Attribute{
-						"id": schema.StringAttribute{
-							Required:    false,
-							Optional:    false,
-							Computed:    true,
-							Description: "Unique UUID v4 identifier for the SpectrumX Attachment",
-						},
-						"instance_id": schema.StringAttribute{
-							Required:    false,
-							Optional:    false,
-							Computed:    true,
-							Description: "ID of the associated Instance",
-						},
-						"spectrum_x_partition_id": schema.StringAttribute{
-							Required:    false,
-							Optional:    false,
-							Computed:    true,
-							Description: "ID of the associated SpectrumX Partition",
-						},
-						"spectrum_x_partition": schema.SingleNestedAttribute{
-							Required:    false,
-							Optional:    false,
-							Computed:    true,
-							Description: "Summary of the SpectrumX Partition",
-							Attributes: map[string]schema.Attribute{
-								"id": schema.StringAttribute{
-									Required:    false,
-									Optional:    false,
-									Computed:    true,
-									Description: "ID of the SpectrumX Partition",
-								},
-								"name": schema.StringAttribute{
-									Required:    false,
-									Optional:    false,
-									Computed:    true,
-									Description: "Name of the SpectrumX Partition",
-								},
-								"site_id": schema.StringAttribute{
-									Required:    false,
-									Optional:    false,
-									Computed:    true,
-									Description: "ID of the Site the Partition belongs to",
-								},
-								"vni": schema.Int64Attribute{
-									Required:    false,
-									Optional:    false,
-									Computed:    true,
-									Description: "VXLAN Network Identifier allocated for the Partition",
-								},
-								"status": schema.StringAttribute{
-									Required:    false,
-									Optional:    false,
-									Computed:    true,
-									Description: "Status of the SpectrumX Partition",
-								},
-							},
-						},
-						"device": schema.StringAttribute{
-							Required:    false,
-							Optional:    false,
-							Computed:    true,
-							Description: "SpectrumX device the Partition is attached over, matching the device description reported for the Machine's SpectrumX interfaces",
-						},
-						"device_instance": schema.Int64Attribute{
-							Required:    false,
-							Optional:    false,
-							Computed:    true,
-							Description: "Index of the device, identifying which interface card the Partition is attached to",
-						},
-						"attachment_type": schema.StringAttribute{
-							Required:    false,
-							Optional:    false,
-							Computed:    true,
-							Description: "Type of SpectrumX attachment. `Virtual` is not currently supported and is rejected",
-						},
-						"virtual_function_id": schema.Int64Attribute{
-							Required:    false,
-							Optional:    false,
-							Computed:    true,
-							Description: "Virtual function the attachment uses. Not currently supported",
-						},
-						"bridge_name": schema.StringAttribute{
-							Required:    false,
-							Optional:    false,
-							Computed:    true,
-							Description: "OVS bridge the attachment uses. Set only for an `OVS` attachment",
-						},
-						"ovn_network_name": schema.StringAttribute{
-							Required:    false,
-							Optional:    false,
-							Computed:    true,
-							Description: "OVN network the OVS attachment maps onto. Set only for an `OVS` attachment, and optional even then",
-						},
-						"mac_address": schema.StringAttribute{
-							Required:    false,
-							Optional:    false,
-							Computed:    true,
-							Description: "MAC address the Site allocated for the attachment",
-						},
-						"ip_address": schema.StringAttribute{
-							Required:    false,
-							Optional:    false,
-							Computed:    true,
-							Description: "IP address the Site allocated for the attachment",
-						},
-						"status": schema.StringAttribute{
-							Required:    false,
-							Optional:    false,
-							Computed:    true,
-							Description: "Status of the SpectrumX Attachment",
-						},
-						"created": schema.StringAttribute{
-							Required:    false,
-							Optional:    false,
-							Computed:    true,
-							Description: "ISO datetime string for when the SpectrumX Attachment was created",
-						},
-						"updated": schema.StringAttribute{
-							Required:    false,
-							Optional:    false,
-							Computed:    true,
-							Description: "ISO datetime string for when the SpectrumX Attachment was last updated",
-						},
-					},
-				},
-			},
 			"nv_link_interfaces": schema.ListNestedAttribute{
 				Required:    false,
 				Optional:    false,
 				Computed:    true,
-				Description: "Stored NVLink Interface records for the Instance. The list can include interfaces in `Deleting` status and can contain both retiring and replacement records for the same GPU.",
+				Description: "NVLinkInterfaces are list of the NVLinkInterface associated with the Instance",
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"id": schema.StringAttribute{
@@ -740,7 +689,7 @@ func (d *InstanceDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 							Required:    false,
 							Optional:    false,
 							Computed:    true,
-							Description: "Core-reported NVLink domain UUID associated with this Interface, not the rack group ID returned by the Domain API.",
+							Description: "ID of the NVLink Domain associated with this Interface",
 						},
 						"device_instance": schema.Int64Attribute{
 							Required:    false,
@@ -858,12 +807,6 @@ func (d *InstanceDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 									Computed:    true,
 									Description: "Type of the DPU Extension Service",
 								},
-								"dpu_target": schema.StringAttribute{
-									Required:    false,
-									Optional:    false,
-									Computed:    true,
-									Description: "Immutable DPU placement policy for DpfHelmChart services; null for KubernetesPod services",
-								},
 								"latest_version": schema.StringAttribute{
 									Required:    false,
 									Optional:    false,
@@ -916,14 +859,14 @@ func (d *InstanceDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 				Required:    false,
 				Optional:    false,
 				Computed:    true,
-				Description: "SSH Key Groups associated with this Instance, in summary form",
+				Description: "IDs of SSH Key Groups associated with this Instance",
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"id": schema.StringAttribute{
 							Required:    false,
 							Optional:    false,
 							Computed:    true,
-							Description: "Unique UUID v4 identifier for the SSH Key Group",
+							Description: "Unique identifier for the SSH Key Group",
 						},
 						"name": schema.StringAttribute{
 							Required:    false,
@@ -935,13 +878,193 @@ func (d *InstanceDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 							Required:    false,
 							Optional:    false,
 							Computed:    true,
-							Description: "Description of the SSH Key Group",
+							Description: "Description for the SSH Key Group, optional",
+						},
+						"org": schema.StringAttribute{
+							Required:    false,
+							Optional:    false,
+							Computed:    true,
+							Description: "Organization this SSH Key Group belongs to",
+						},
+						"tenant_id": schema.StringAttribute{
+							Required:    false,
+							Optional:    false,
+							Computed:    true,
+							Description: "ID of the Tenane the SSH Key Group belongs to",
 						},
 						"version": schema.StringAttribute{
 							Required:    false,
 							Optional:    false,
 							Computed:    true,
-							Description: "Keyset version of the SSH Key Group",
+							Description: "Version of the SSH Key Group",
+						},
+						"ssh_keys": schema.ListNestedAttribute{
+							Required:    false,
+							Optional:    false,
+							Computed:    true,
+							Description: "SSH Keys associated with this SSH Key Group",
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"id": schema.StringAttribute{
+										Required:    false,
+										Optional:    false,
+										Computed:    true,
+										Description: "Unique identifier for the key",
+									},
+									"name": schema.StringAttribute{
+										Required:    false,
+										Optional:    false,
+										Computed:    true,
+										Description: "Name of the SSHKey",
+									},
+									"org": schema.StringAttribute{
+										Required:    false,
+										Optional:    false,
+										Computed:    true,
+										Description: "Organization the SSHKey belongs to",
+									},
+									"tenant_id": schema.StringAttribute{
+										Required:    false,
+										Optional:    false,
+										Computed:    true,
+										Description: "ID of the Tenant",
+									},
+									"fingerprint": schema.StringAttribute{
+										Required:    false,
+										Optional:    false,
+										Computed:    true,
+										Description: "SHA256 fingerprint of the public key",
+									},
+									"created": schema.StringAttribute{
+										Required:    false,
+										Optional:    false,
+										Computed:    true,
+										Description: "Date/time when the SSH key was created",
+									},
+									"updated": schema.StringAttribute{
+										Required:    false,
+										Optional:    false,
+										Computed:    true,
+										Description: "Date/time when the SSH key was last updated",
+									},
+								},
+							},
+						},
+						"site_associations": schema.ListNestedAttribute{
+							Required:    false,
+							Optional:    false,
+							Computed:    true,
+							Description: "Sites the SSH Key Group is synced to",
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"site": schema.SingleNestedAttribute{
+										Required:    false,
+										Optional:    false,
+										Computed:    true,
+										Description: "Summary of the Site",
+										Attributes: map[string]schema.Attribute{
+											"id": schema.StringAttribute{
+												Required:    false,
+												Optional:    false,
+												Computed:    true,
+												Description: "Unique UUID v4 identifier for the Site",
+											},
+											"name": schema.StringAttribute{
+												Required:    false,
+												Optional:    false,
+												Computed:    true,
+												Description: "Name of the Site",
+											},
+											"infrastructure_provider_id": schema.StringAttribute{
+												Required:    false,
+												Optional:    false,
+												Computed:    true,
+												Description: "ID of the Infrastructure Provider that owns the Site",
+											},
+											"is_serial_console_enabled": schema.BoolAttribute{
+												Required:    false,
+												Optional:    false,
+												Computed:    true,
+												Description: "Indicates if Serial Console is enabled for the Site by the Provider",
+											},
+											"is_online": schema.BoolAttribute{
+												Required:    false,
+												Optional:    false,
+												Computed:    true,
+												Description: "Indicates if the Site is currently reachable from Cloud",
+											},
+											"capabilities": schema.SingleNestedAttribute{
+												Required:    false,
+												Optional:    false,
+												Computed:    true,
+												Description: "Site capabilities used for feature availability and configuration",
+												Attributes: map[string]schema.Attribute{
+													"native_networking": schema.BoolAttribute{
+														Required:    false,
+														Optional:    false,
+														Computed:    true,
+														Description: "Whether the Site supports native networking",
+													},
+													"network_security_group": schema.BoolAttribute{
+														Required:    false,
+														Optional:    false,
+														Computed:    true,
+														Description: "Whether the Site supports Network Security Groups",
+													},
+													"nv_link_partition": schema.BoolAttribute{
+														Required:    false,
+														Optional:    false,
+														Computed:    true,
+														Description: "Whether the Site supports NVLink partitioning",
+													},
+													"flow": schema.BoolAttribute{
+														Required:    false,
+														Optional:    false,
+														Computed:    true,
+														Description: "Whether the Site supports Flow-based operations",
+													},
+													"image_based_operating_system": schema.BoolAttribute{
+														Required:    false,
+														Optional:    false,
+														Computed:    true,
+														Description: "Whether the Site supports image-based operating system provisioning",
+													},
+												},
+											},
+											"status": schema.StringAttribute{
+												Required:    false,
+												Optional:    false,
+												Computed:    true,
+												Description: "Status of the Site",
+											},
+										},
+									},
+									"status": schema.StringAttribute{
+										Required:    false,
+										Optional:    false,
+										Computed:    true,
+										Description: "Status of the SSHKeyGroupSiteAssociation",
+									},
+									"version": schema.StringAttribute{
+										Required:    false,
+										Optional:    false,
+										Computed:    true,
+										Description: "Version of the Key Group on Site",
+									},
+									"created": schema.StringAttribute{
+										Required:    false,
+										Optional:    false,
+										Computed:    true,
+										Description: "Date/time when the Site was created",
+									},
+									"updated": schema.StringAttribute{
+										Required:    false,
+										Optional:    false,
+										Computed:    true,
+										Description: "Date/time when the Site was last updated",
+									},
+								},
+							},
 						},
 						"status": schema.StringAttribute{
 							Required:    false,
@@ -949,17 +1072,51 @@ func (d *InstanceDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 							Computed:    true,
 							Description: "Status of the SSH Key Group",
 						},
+						"status_history": schema.ListNestedAttribute{
+							Required:    false,
+							Optional:    false,
+							Computed:    true,
+							Description: "History of the SSH Key Group states",
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"status": schema.StringAttribute{
+										Required:    false,
+										Optional:    false,
+										Computed:    true,
+										Description: "State of the associated entity at a particular time",
+									},
+									"message": schema.StringAttribute{
+										Required:    false,
+										Optional:    false,
+										Computed:    true,
+										Description: "Description of the state and cause/remedy in case of error",
+									},
+									"created": schema.StringAttribute{
+										Required:    false,
+										Optional:    false,
+										Computed:    true,
+										Description: "Date/time when the associated entity assumed the status",
+									},
+									"updated": schema.StringAttribute{
+										Required:    false,
+										Optional:    false,
+										Computed:    true,
+										Description: "Date/time when the associated entity was last observed with this status",
+									},
+								},
+							},
+						},
 						"created": schema.StringAttribute{
 							Required:    false,
 							Optional:    false,
 							Computed:    true,
-							Description: "Date/time when the SSH Key Group was created",
+							Description: "Date/time when the SSH key was created",
 						},
 						"updated": schema.StringAttribute{
 							Required:    false,
 							Optional:    false,
 							Computed:    true,
-							Description: "Date/time when the SSH Key Group was last updated",
+							Description: "Date/time when the SSH key was last updated",
 						},
 					},
 				},
@@ -1110,8 +1267,20 @@ func (d *InstanceDataSource) Read(ctx context.Context, req datasource.ReadReques
 		} else {
 			data.SecondaryVpcIds = types.ListNull(types.StringType)
 		}
-		data.PowerProfile = StringFromAPI(result["powerProfile"])
-		data.NetworkSecurityGroupPropagationDetails = StringFromAPI(result["networkSecurityGroupPropagationDetails"])
+		if rawObj_network_security_group_propagation_details, ok := result["networkSecurityGroupPropagationDetails"].(map[string]interface{}); ok {
+			obj_network_security_group_propagation_details := &InstanceDsNetworkSecurityGroupPropagationDetails{}
+			obj_network_security_group_propagation_details.ObjectId = StringFromAPI(rawObj_network_security_group_propagation_details["objectId"])
+			obj_network_security_group_propagation_details.DetailedStatus = StringFromAPI(rawObj_network_security_group_propagation_details["detailedStatus"])
+			obj_network_security_group_propagation_details.Status = StringFromAPI(rawObj_network_security_group_propagation_details["status"])
+			obj_network_security_group_propagation_details.Details = StringFromAPI(rawObj_network_security_group_propagation_details["details"])
+			// unpropagatedInstanceIds: nested field — expand manually if needed
+			// relatedInstanceIds: nested field — expand manually if needed
+			// deprecations: nested field — expand manually if needed
+			_ = rawObj_network_security_group_propagation_details
+			data.NetworkSecurityGroupPropagationDetails = obj_network_security_group_propagation_details
+		} else {
+			data.NetworkSecurityGroupPropagationDetails = nil
+		}
 		data.NetworkSecurityGroupInherited = BoolFromAPI(result["networkSecurityGroupInherited"])
 		data.ControllerInstanceId = StringFromAPI(result["controllerInstanceId"])
 		data.IpxeScript = StringFromAPI(result["ipxeScript"])
@@ -1137,19 +1306,14 @@ func (d *InstanceDataSource) Read(ctx context.Context, req datasource.ReadReques
 				}
 				items_interfaces[i_interfaces].Id = StringFromAPI(m_interfaces["id"])
 				items_interfaces[i_interfaces].InstanceId = StringFromAPI(m_interfaces["instanceId"])
-				items_interfaces[i_interfaces].InstanceTenantId = StringFromAPI(m_interfaces["instanceTenantId"])
-				items_interfaces[i_interfaces].VpcTenantId = StringFromAPI(m_interfaces["vpcTenantId"])
 				items_interfaces[i_interfaces].SubnetId = StringFromAPI(m_interfaces["subnetId"])
 				items_interfaces[i_interfaces].VpcPrefixId = StringFromAPI(m_interfaces["vpcPrefixId"])
-				items_interfaces[i_interfaces].VpcId = StringFromAPI(m_interfaces["vpcId"])
-				// ipFamilies: nested field — expand manually if needed
 				items_interfaces[i_interfaces].IsPhysical = BoolFromAPI(m_interfaces["isPhysical"])
 				items_interfaces[i_interfaces].Device = StringFromAPI(m_interfaces["device"])
 				items_interfaces[i_interfaces].DeviceInstance = Int64FromAPI(m_interfaces["deviceInstance"])
 				items_interfaces[i_interfaces].VirtualFunctionId = Int64FromAPI(m_interfaces["virtualFunctionId"])
 				items_interfaces[i_interfaces].MacAddress = StringFromAPI(m_interfaces["macAddress"])
 				// ipAddresses: nested field — expand manually if needed
-				// ipPrefixes: nested field — expand manually if needed
 				items_interfaces[i_interfaces].RequestedIpAddress = StringFromAPI(m_interfaces["requestedIpAddress"])
 				items_interfaces[i_interfaces].InlineRoutingProfile = StringFromAPI(m_interfaces["inlineRoutingProfile"])
 				items_interfaces[i_interfaces].Status = StringFromAPI(m_interfaces["status"])
@@ -1183,33 +1347,6 @@ func (d *InstanceDataSource) Read(ctx context.Context, req datasource.ReadReques
 			data.InfinibandInterfaces = items_infiniband_interfaces
 		} else {
 			data.InfinibandInterfaces = nil
-		}
-		if rawItems_spectrum_x_attachments, ok := result["spectrumXAttachments"].([]interface{}); ok && rawItems_spectrum_x_attachments != nil {
-			items_spectrum_x_attachments := make([]InstanceDsSpectrumXAttachmentsItem, len(rawItems_spectrum_x_attachments))
-			for i_spectrum_x_attachments, raw_spectrum_x_attachments := range rawItems_spectrum_x_attachments {
-				m_spectrum_x_attachments, _ := raw_spectrum_x_attachments.(map[string]interface{})
-				if m_spectrum_x_attachments == nil {
-					m_spectrum_x_attachments = map[string]interface{}{}
-				}
-				items_spectrum_x_attachments[i_spectrum_x_attachments].Id = StringFromAPI(m_spectrum_x_attachments["id"])
-				items_spectrum_x_attachments[i_spectrum_x_attachments].InstanceId = StringFromAPI(m_spectrum_x_attachments["instanceId"])
-				items_spectrum_x_attachments[i_spectrum_x_attachments].SpectrumXPartitionId = StringFromAPI(m_spectrum_x_attachments["spectrumXPartitionId"])
-				// spectrumXPartition: nested field — expand manually if needed
-				items_spectrum_x_attachments[i_spectrum_x_attachments].Device = StringFromAPI(m_spectrum_x_attachments["device"])
-				items_spectrum_x_attachments[i_spectrum_x_attachments].DeviceInstance = Int64FromAPI(m_spectrum_x_attachments["deviceInstance"])
-				items_spectrum_x_attachments[i_spectrum_x_attachments].AttachmentType = StringFromAPI(m_spectrum_x_attachments["attachmentType"])
-				items_spectrum_x_attachments[i_spectrum_x_attachments].VirtualFunctionId = Int64FromAPI(m_spectrum_x_attachments["virtualFunctionId"])
-				items_spectrum_x_attachments[i_spectrum_x_attachments].BridgeName = StringFromAPI(m_spectrum_x_attachments["bridgeName"])
-				items_spectrum_x_attachments[i_spectrum_x_attachments].OvnNetworkName = StringFromAPI(m_spectrum_x_attachments["ovnNetworkName"])
-				items_spectrum_x_attachments[i_spectrum_x_attachments].MacAddress = StringFromAPI(m_spectrum_x_attachments["macAddress"])
-				items_spectrum_x_attachments[i_spectrum_x_attachments].IpAddress = StringFromAPI(m_spectrum_x_attachments["ipAddress"])
-				items_spectrum_x_attachments[i_spectrum_x_attachments].Status = StringFromAPI(m_spectrum_x_attachments["status"])
-				items_spectrum_x_attachments[i_spectrum_x_attachments].Created = StringFromAPI(m_spectrum_x_attachments["created"])
-				items_spectrum_x_attachments[i_spectrum_x_attachments].Updated = StringFromAPI(m_spectrum_x_attachments["updated"])
-			}
-			data.SpectrumXAttachments = items_spectrum_x_attachments
-		} else {
-			data.SpectrumXAttachments = nil
 		}
 		if rawItems_nv_link_interfaces, ok := result["nvLinkInterfaces"].([]interface{}); ok && rawItems_nv_link_interfaces != nil {
 			items_nv_link_interfaces := make([]InstanceDsNvLinkInterfacesItem, len(rawItems_nv_link_interfaces))
@@ -1268,8 +1405,13 @@ func (d *InstanceDataSource) Read(ctx context.Context, req datasource.ReadReques
 				items_ssh_key_groups[i_ssh_key_groups].Id = StringFromAPI(m_ssh_key_groups["id"])
 				items_ssh_key_groups[i_ssh_key_groups].Name = StringFromAPI(m_ssh_key_groups["name"])
 				items_ssh_key_groups[i_ssh_key_groups].Description = StringFromAPI(m_ssh_key_groups["description"])
+				items_ssh_key_groups[i_ssh_key_groups].Org = StringFromAPI(m_ssh_key_groups["org"])
+				items_ssh_key_groups[i_ssh_key_groups].TenantId = StringFromAPI(m_ssh_key_groups["tenantId"])
 				items_ssh_key_groups[i_ssh_key_groups].Version = StringFromAPI(m_ssh_key_groups["version"])
+				// sshKeys: nested field — expand manually if needed
+				// siteAssociations: nested field — expand manually if needed
 				items_ssh_key_groups[i_ssh_key_groups].Status = StringFromAPI(m_ssh_key_groups["status"])
+				// statusHistory: nested field — expand manually if needed
 				items_ssh_key_groups[i_ssh_key_groups].Created = StringFromAPI(m_ssh_key_groups["created"])
 				items_ssh_key_groups[i_ssh_key_groups].Updated = StringFromAPI(m_ssh_key_groups["updated"])
 			}
@@ -1335,8 +1477,20 @@ func (d *InstanceDataSource) Read(ctx context.Context, req datasource.ReadReques
 			} else {
 				data.SecondaryVpcIds = types.ListNull(types.StringType)
 			}
-			data.PowerProfile = StringFromAPI(result["powerProfile"])
-			data.NetworkSecurityGroupPropagationDetails = StringFromAPI(result["networkSecurityGroupPropagationDetails"])
+			if rawObj_network_security_group_propagation_details, ok := result["networkSecurityGroupPropagationDetails"].(map[string]interface{}); ok {
+				obj_network_security_group_propagation_details := &InstanceDsNetworkSecurityGroupPropagationDetails{}
+				obj_network_security_group_propagation_details.ObjectId = StringFromAPI(rawObj_network_security_group_propagation_details["objectId"])
+				obj_network_security_group_propagation_details.DetailedStatus = StringFromAPI(rawObj_network_security_group_propagation_details["detailedStatus"])
+				obj_network_security_group_propagation_details.Status = StringFromAPI(rawObj_network_security_group_propagation_details["status"])
+				obj_network_security_group_propagation_details.Details = StringFromAPI(rawObj_network_security_group_propagation_details["details"])
+				// unpropagatedInstanceIds: nested field — expand manually if needed
+				// relatedInstanceIds: nested field — expand manually if needed
+				// deprecations: nested field — expand manually if needed
+				_ = rawObj_network_security_group_propagation_details
+				data.NetworkSecurityGroupPropagationDetails = obj_network_security_group_propagation_details
+			} else {
+				data.NetworkSecurityGroupPropagationDetails = nil
+			}
 			data.NetworkSecurityGroupInherited = BoolFromAPI(result["networkSecurityGroupInherited"])
 			data.ControllerInstanceId = StringFromAPI(result["controllerInstanceId"])
 			data.IpxeScript = StringFromAPI(result["ipxeScript"])
@@ -1362,19 +1516,14 @@ func (d *InstanceDataSource) Read(ctx context.Context, req datasource.ReadReques
 					}
 					items_interfaces[i_interfaces].Id = StringFromAPI(m_interfaces["id"])
 					items_interfaces[i_interfaces].InstanceId = StringFromAPI(m_interfaces["instanceId"])
-					items_interfaces[i_interfaces].InstanceTenantId = StringFromAPI(m_interfaces["instanceTenantId"])
-					items_interfaces[i_interfaces].VpcTenantId = StringFromAPI(m_interfaces["vpcTenantId"])
 					items_interfaces[i_interfaces].SubnetId = StringFromAPI(m_interfaces["subnetId"])
 					items_interfaces[i_interfaces].VpcPrefixId = StringFromAPI(m_interfaces["vpcPrefixId"])
-					items_interfaces[i_interfaces].VpcId = StringFromAPI(m_interfaces["vpcId"])
-					// ipFamilies: nested field — expand manually if needed
 					items_interfaces[i_interfaces].IsPhysical = BoolFromAPI(m_interfaces["isPhysical"])
 					items_interfaces[i_interfaces].Device = StringFromAPI(m_interfaces["device"])
 					items_interfaces[i_interfaces].DeviceInstance = Int64FromAPI(m_interfaces["deviceInstance"])
 					items_interfaces[i_interfaces].VirtualFunctionId = Int64FromAPI(m_interfaces["virtualFunctionId"])
 					items_interfaces[i_interfaces].MacAddress = StringFromAPI(m_interfaces["macAddress"])
 					// ipAddresses: nested field — expand manually if needed
-					// ipPrefixes: nested field — expand manually if needed
 					items_interfaces[i_interfaces].RequestedIpAddress = StringFromAPI(m_interfaces["requestedIpAddress"])
 					items_interfaces[i_interfaces].InlineRoutingProfile = StringFromAPI(m_interfaces["inlineRoutingProfile"])
 					items_interfaces[i_interfaces].Status = StringFromAPI(m_interfaces["status"])
@@ -1408,33 +1557,6 @@ func (d *InstanceDataSource) Read(ctx context.Context, req datasource.ReadReques
 				data.InfinibandInterfaces = items_infiniband_interfaces
 			} else {
 				data.InfinibandInterfaces = nil
-			}
-			if rawItems_spectrum_x_attachments, ok := result["spectrumXAttachments"].([]interface{}); ok && rawItems_spectrum_x_attachments != nil {
-				items_spectrum_x_attachments := make([]InstanceDsSpectrumXAttachmentsItem, len(rawItems_spectrum_x_attachments))
-				for i_spectrum_x_attachments, raw_spectrum_x_attachments := range rawItems_spectrum_x_attachments {
-					m_spectrum_x_attachments, _ := raw_spectrum_x_attachments.(map[string]interface{})
-					if m_spectrum_x_attachments == nil {
-						m_spectrum_x_attachments = map[string]interface{}{}
-					}
-					items_spectrum_x_attachments[i_spectrum_x_attachments].Id = StringFromAPI(m_spectrum_x_attachments["id"])
-					items_spectrum_x_attachments[i_spectrum_x_attachments].InstanceId = StringFromAPI(m_spectrum_x_attachments["instanceId"])
-					items_spectrum_x_attachments[i_spectrum_x_attachments].SpectrumXPartitionId = StringFromAPI(m_spectrum_x_attachments["spectrumXPartitionId"])
-					// spectrumXPartition: nested field — expand manually if needed
-					items_spectrum_x_attachments[i_spectrum_x_attachments].Device = StringFromAPI(m_spectrum_x_attachments["device"])
-					items_spectrum_x_attachments[i_spectrum_x_attachments].DeviceInstance = Int64FromAPI(m_spectrum_x_attachments["deviceInstance"])
-					items_spectrum_x_attachments[i_spectrum_x_attachments].AttachmentType = StringFromAPI(m_spectrum_x_attachments["attachmentType"])
-					items_spectrum_x_attachments[i_spectrum_x_attachments].VirtualFunctionId = Int64FromAPI(m_spectrum_x_attachments["virtualFunctionId"])
-					items_spectrum_x_attachments[i_spectrum_x_attachments].BridgeName = StringFromAPI(m_spectrum_x_attachments["bridgeName"])
-					items_spectrum_x_attachments[i_spectrum_x_attachments].OvnNetworkName = StringFromAPI(m_spectrum_x_attachments["ovnNetworkName"])
-					items_spectrum_x_attachments[i_spectrum_x_attachments].MacAddress = StringFromAPI(m_spectrum_x_attachments["macAddress"])
-					items_spectrum_x_attachments[i_spectrum_x_attachments].IpAddress = StringFromAPI(m_spectrum_x_attachments["ipAddress"])
-					items_spectrum_x_attachments[i_spectrum_x_attachments].Status = StringFromAPI(m_spectrum_x_attachments["status"])
-					items_spectrum_x_attachments[i_spectrum_x_attachments].Created = StringFromAPI(m_spectrum_x_attachments["created"])
-					items_spectrum_x_attachments[i_spectrum_x_attachments].Updated = StringFromAPI(m_spectrum_x_attachments["updated"])
-				}
-				data.SpectrumXAttachments = items_spectrum_x_attachments
-			} else {
-				data.SpectrumXAttachments = nil
 			}
 			if rawItems_nv_link_interfaces, ok := result["nvLinkInterfaces"].([]interface{}); ok && rawItems_nv_link_interfaces != nil {
 				items_nv_link_interfaces := make([]InstanceDsNvLinkInterfacesItem, len(rawItems_nv_link_interfaces))
@@ -1493,8 +1615,13 @@ func (d *InstanceDataSource) Read(ctx context.Context, req datasource.ReadReques
 					items_ssh_key_groups[i_ssh_key_groups].Id = StringFromAPI(m_ssh_key_groups["id"])
 					items_ssh_key_groups[i_ssh_key_groups].Name = StringFromAPI(m_ssh_key_groups["name"])
 					items_ssh_key_groups[i_ssh_key_groups].Description = StringFromAPI(m_ssh_key_groups["description"])
+					items_ssh_key_groups[i_ssh_key_groups].Org = StringFromAPI(m_ssh_key_groups["org"])
+					items_ssh_key_groups[i_ssh_key_groups].TenantId = StringFromAPI(m_ssh_key_groups["tenantId"])
 					items_ssh_key_groups[i_ssh_key_groups].Version = StringFromAPI(m_ssh_key_groups["version"])
+					// sshKeys: nested field — expand manually if needed
+					// siteAssociations: nested field — expand manually if needed
 					items_ssh_key_groups[i_ssh_key_groups].Status = StringFromAPI(m_ssh_key_groups["status"])
+					// statusHistory: nested field — expand manually if needed
 					items_ssh_key_groups[i_ssh_key_groups].Created = StringFromAPI(m_ssh_key_groups["created"])
 					items_ssh_key_groups[i_ssh_key_groups].Updated = StringFromAPI(m_ssh_key_groups["updated"])
 				}
@@ -1556,8 +1683,20 @@ func (d *InstanceDataSource) populateModel(ctx context.Context, data *InstanceDa
 	} else {
 		data.SecondaryVpcIds = types.ListNull(types.StringType)
 	}
-	data.PowerProfile = StringFromAPI(result["powerProfile"])
-	data.NetworkSecurityGroupPropagationDetails = StringFromAPI(result["networkSecurityGroupPropagationDetails"])
+	if rawObj_network_security_group_propagation_details, ok := result["networkSecurityGroupPropagationDetails"].(map[string]interface{}); ok {
+		obj_network_security_group_propagation_details := &InstanceDsNetworkSecurityGroupPropagationDetails{}
+		obj_network_security_group_propagation_details.ObjectId = StringFromAPI(rawObj_network_security_group_propagation_details["objectId"])
+		obj_network_security_group_propagation_details.DetailedStatus = StringFromAPI(rawObj_network_security_group_propagation_details["detailedStatus"])
+		obj_network_security_group_propagation_details.Status = StringFromAPI(rawObj_network_security_group_propagation_details["status"])
+		obj_network_security_group_propagation_details.Details = StringFromAPI(rawObj_network_security_group_propagation_details["details"])
+		// unpropagatedInstanceIds: nested field — expand manually if needed
+		// relatedInstanceIds: nested field — expand manually if needed
+		// deprecations: nested field — expand manually if needed
+		_ = rawObj_network_security_group_propagation_details
+		data.NetworkSecurityGroupPropagationDetails = obj_network_security_group_propagation_details
+	} else {
+		data.NetworkSecurityGroupPropagationDetails = nil
+	}
 	data.NetworkSecurityGroupInherited = BoolFromAPI(result["networkSecurityGroupInherited"])
 	data.ControllerInstanceId = StringFromAPI(result["controllerInstanceId"])
 	data.IpxeScript = StringFromAPI(result["ipxeScript"])
@@ -1583,19 +1722,14 @@ func (d *InstanceDataSource) populateModel(ctx context.Context, data *InstanceDa
 			}
 			items_interfaces[i_interfaces].Id = StringFromAPI(m_interfaces["id"])
 			items_interfaces[i_interfaces].InstanceId = StringFromAPI(m_interfaces["instanceId"])
-			items_interfaces[i_interfaces].InstanceTenantId = StringFromAPI(m_interfaces["instanceTenantId"])
-			items_interfaces[i_interfaces].VpcTenantId = StringFromAPI(m_interfaces["vpcTenantId"])
 			items_interfaces[i_interfaces].SubnetId = StringFromAPI(m_interfaces["subnetId"])
 			items_interfaces[i_interfaces].VpcPrefixId = StringFromAPI(m_interfaces["vpcPrefixId"])
-			items_interfaces[i_interfaces].VpcId = StringFromAPI(m_interfaces["vpcId"])
-			// ipFamilies: nested field — expand manually if needed
 			items_interfaces[i_interfaces].IsPhysical = BoolFromAPI(m_interfaces["isPhysical"])
 			items_interfaces[i_interfaces].Device = StringFromAPI(m_interfaces["device"])
 			items_interfaces[i_interfaces].DeviceInstance = Int64FromAPI(m_interfaces["deviceInstance"])
 			items_interfaces[i_interfaces].VirtualFunctionId = Int64FromAPI(m_interfaces["virtualFunctionId"])
 			items_interfaces[i_interfaces].MacAddress = StringFromAPI(m_interfaces["macAddress"])
 			// ipAddresses: nested field — expand manually if needed
-			// ipPrefixes: nested field — expand manually if needed
 			items_interfaces[i_interfaces].RequestedIpAddress = StringFromAPI(m_interfaces["requestedIpAddress"])
 			items_interfaces[i_interfaces].InlineRoutingProfile = StringFromAPI(m_interfaces["inlineRoutingProfile"])
 			items_interfaces[i_interfaces].Status = StringFromAPI(m_interfaces["status"])
@@ -1629,33 +1763,6 @@ func (d *InstanceDataSource) populateModel(ctx context.Context, data *InstanceDa
 		data.InfinibandInterfaces = items_infiniband_interfaces
 	} else {
 		data.InfinibandInterfaces = nil
-	}
-	if rawItems_spectrum_x_attachments, ok := result["spectrumXAttachments"].([]interface{}); ok && rawItems_spectrum_x_attachments != nil {
-		items_spectrum_x_attachments := make([]InstanceDsSpectrumXAttachmentsItem, len(rawItems_spectrum_x_attachments))
-		for i_spectrum_x_attachments, raw_spectrum_x_attachments := range rawItems_spectrum_x_attachments {
-			m_spectrum_x_attachments, _ := raw_spectrum_x_attachments.(map[string]interface{})
-			if m_spectrum_x_attachments == nil {
-				m_spectrum_x_attachments = map[string]interface{}{}
-			}
-			items_spectrum_x_attachments[i_spectrum_x_attachments].Id = StringFromAPI(m_spectrum_x_attachments["id"])
-			items_spectrum_x_attachments[i_spectrum_x_attachments].InstanceId = StringFromAPI(m_spectrum_x_attachments["instanceId"])
-			items_spectrum_x_attachments[i_spectrum_x_attachments].SpectrumXPartitionId = StringFromAPI(m_spectrum_x_attachments["spectrumXPartitionId"])
-			// spectrumXPartition: nested field — expand manually if needed
-			items_spectrum_x_attachments[i_spectrum_x_attachments].Device = StringFromAPI(m_spectrum_x_attachments["device"])
-			items_spectrum_x_attachments[i_spectrum_x_attachments].DeviceInstance = Int64FromAPI(m_spectrum_x_attachments["deviceInstance"])
-			items_spectrum_x_attachments[i_spectrum_x_attachments].AttachmentType = StringFromAPI(m_spectrum_x_attachments["attachmentType"])
-			items_spectrum_x_attachments[i_spectrum_x_attachments].VirtualFunctionId = Int64FromAPI(m_spectrum_x_attachments["virtualFunctionId"])
-			items_spectrum_x_attachments[i_spectrum_x_attachments].BridgeName = StringFromAPI(m_spectrum_x_attachments["bridgeName"])
-			items_spectrum_x_attachments[i_spectrum_x_attachments].OvnNetworkName = StringFromAPI(m_spectrum_x_attachments["ovnNetworkName"])
-			items_spectrum_x_attachments[i_spectrum_x_attachments].MacAddress = StringFromAPI(m_spectrum_x_attachments["macAddress"])
-			items_spectrum_x_attachments[i_spectrum_x_attachments].IpAddress = StringFromAPI(m_spectrum_x_attachments["ipAddress"])
-			items_spectrum_x_attachments[i_spectrum_x_attachments].Status = StringFromAPI(m_spectrum_x_attachments["status"])
-			items_spectrum_x_attachments[i_spectrum_x_attachments].Created = StringFromAPI(m_spectrum_x_attachments["created"])
-			items_spectrum_x_attachments[i_spectrum_x_attachments].Updated = StringFromAPI(m_spectrum_x_attachments["updated"])
-		}
-		data.SpectrumXAttachments = items_spectrum_x_attachments
-	} else {
-		data.SpectrumXAttachments = nil
 	}
 	if rawItems_nv_link_interfaces, ok := result["nvLinkInterfaces"].([]interface{}); ok && rawItems_nv_link_interfaces != nil {
 		items_nv_link_interfaces := make([]InstanceDsNvLinkInterfacesItem, len(rawItems_nv_link_interfaces))
@@ -1714,8 +1821,13 @@ func (d *InstanceDataSource) populateModel(ctx context.Context, data *InstanceDa
 			items_ssh_key_groups[i_ssh_key_groups].Id = StringFromAPI(m_ssh_key_groups["id"])
 			items_ssh_key_groups[i_ssh_key_groups].Name = StringFromAPI(m_ssh_key_groups["name"])
 			items_ssh_key_groups[i_ssh_key_groups].Description = StringFromAPI(m_ssh_key_groups["description"])
+			items_ssh_key_groups[i_ssh_key_groups].Org = StringFromAPI(m_ssh_key_groups["org"])
+			items_ssh_key_groups[i_ssh_key_groups].TenantId = StringFromAPI(m_ssh_key_groups["tenantId"])
 			items_ssh_key_groups[i_ssh_key_groups].Version = StringFromAPI(m_ssh_key_groups["version"])
+			// sshKeys: nested field — expand manually if needed
+			// siteAssociations: nested field — expand manually if needed
 			items_ssh_key_groups[i_ssh_key_groups].Status = StringFromAPI(m_ssh_key_groups["status"])
+			// statusHistory: nested field — expand manually if needed
 			items_ssh_key_groups[i_ssh_key_groups].Created = StringFromAPI(m_ssh_key_groups["created"])
 			items_ssh_key_groups[i_ssh_key_groups].Updated = StringFromAPI(m_ssh_key_groups["updated"])
 		}

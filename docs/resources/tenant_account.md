@@ -29,8 +29,6 @@ resource "nico_tenant_account" "example" {
 
 - `account_id` (String) Path parameter: account_id.
 - `infrastructure_provider_id` (String) Deprecated; inferred from the caller's org Infrastructure Provider when omitted. When provided, the value must match the org's Infrastructure Provider — mismatched values are rejected with 400.
-- `site_capabilities` (Attributes List) Provider Admin replacement payload for Tenant capability configuration. Required to be non-empty when sent.  Server validation rules: - must contain at least one entry - must contain exactly one entry with omitted or empty siteIds - every entry must specify at least one recognized capability - a Site entry may specify only capabilities included in the account-default entry - each capability included in the account-default entry is replaced independently; omitted capabilities remain unchanged - must not repeat any siteId across entries - every provided siteId must be a valid Site UUID - every provided siteId must identify a Site owned by the Tenant Account's Infrastructure Provider; otherwise the server rejects the request with 400 (see [below for nested schema](#nestedatt--site_capabilities))
-- `tenant_contact_id` (String) Tenant Admin invite acceptance; must match the requesting user
 
 ### Read-Only
 
@@ -41,19 +39,9 @@ resource "nico_tenant_account" "example" {
 - `infrastructure_provider_org` (String) Organization name of the Infrastructure Provider
 - `status` (String) Status of the Tenant Account
 - `status_history` (Attributes List) Chronological status history for the Tenant Account (see [below for nested schema](#nestedatt--status_history))
-- `tenant_contact` (String) Contact user for the Tenant.
+- `tenant_contact` (Attributes) Contact user for the Tenant (see [below for nested schema](#nestedatt--tenant_contact))
 - `tenant_id` (String) ID of the Tenant
 - `updated` (String) Date/time when the Tenant Account was last updated
-
-<a id="nestedatt--site_capabilities"></a>
-### Nested Schema for `site_capabilities`
-
-Read-Only:
-
-- `cross_tenant_interface_creation` (Boolean) Replacement value for cross-Tenant Interface creation.
-- `site_ids` (List of String) Sites to configure. An omitted or empty array identifies the account-default entry. Each UUID may appear only once in the request and must identify a Site owned by the Tenant Account's Infrastructure Provider.
-- `targeted_instance_creation` (Boolean) Replacement value for TargetedInstanceCreation.
-
 
 <a id="nestedatt--deprecations"></a>
 ### Nested Schema for `deprecations`
@@ -77,3 +65,16 @@ Read-Only:
 - `message` (String) Description of the state and cause/remedy in case of error
 - `status` (String) State of the associated entity at a particular time
 - `updated` (String) Date/time when the associated entity was last observed with this status
+
+
+<a id="nestedatt--tenant_contact"></a>
+### Nested Schema for `tenant_contact`
+
+Read-Only:
+
+- `created` (String) The date that the user was created.
+- `email` (String) Email used by the user to register with NGC
+- `first_name` (String) First name of the user
+- `id` (String) Unique identifier for the given user.
+- `last_name` (String) Surname of the user
+- `updated` (String) Date/time when the user was last updated in NICo

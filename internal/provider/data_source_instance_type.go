@@ -64,6 +64,7 @@ type InstanceTypeDsMachineCapabilitiesItem struct {
 }
 
 type InstanceTypeDsMachineInstanceTypesItem struct {
+	Id             types.String                                             `tfsdk:"id"`
 	MachineId      types.String                                             `tfsdk:"machine_id"`
 	InstanceTypeId types.String                                             `tfsdk:"instance_type_id"`
 	Deprecations   []InstanceTypeDsMachineInstanceTypesItemDeprecationsItem `tfsdk:"deprecations"`
@@ -277,6 +278,12 @@ func (d *InstanceTypeDataSource) Schema(_ context.Context, _ datasource.SchemaRe
 				Description: "Available only for Providers",
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
+						"id": schema.StringAttribute{
+							Required:    false,
+							Optional:    false,
+							Computed:    true,
+							Description: "Deprecated: Use `machineId` when identifying a Machine/Instance Type association. This field will be removed on July 9th, 2026 0:00 UTC.",
+						},
 						"machine_id": schema.StringAttribute{
 							Required:    false,
 							Optional:    false,
@@ -565,6 +572,7 @@ func (d *InstanceTypeDataSource) Read(ctx context.Context, req datasource.ReadRe
 				if m_machine_instance_types == nil {
 					m_machine_instance_types = map[string]interface{}{}
 				}
+				items_machine_instance_types[i_machine_instance_types].Id = StringFromAPI(m_machine_instance_types["id"])
 				items_machine_instance_types[i_machine_instance_types].MachineId = StringFromAPI(m_machine_instance_types["machineId"])
 				items_machine_instance_types[i_machine_instance_types].InstanceTypeId = StringFromAPI(m_machine_instance_types["instanceTypeId"])
 				// deprecations: nested field — expand manually if needed
@@ -676,6 +684,7 @@ func (d *InstanceTypeDataSource) Read(ctx context.Context, req datasource.ReadRe
 					if m_machine_instance_types == nil {
 						m_machine_instance_types = map[string]interface{}{}
 					}
+					items_machine_instance_types[i_machine_instance_types].Id = StringFromAPI(m_machine_instance_types["id"])
 					items_machine_instance_types[i_machine_instance_types].MachineId = StringFromAPI(m_machine_instance_types["machineId"])
 					items_machine_instance_types[i_machine_instance_types].InstanceTypeId = StringFromAPI(m_machine_instance_types["instanceTypeId"])
 					// deprecations: nested field — expand manually if needed
@@ -783,6 +792,7 @@ func (d *InstanceTypeDataSource) populateModel(ctx context.Context, data *Instan
 			if m_machine_instance_types == nil {
 				m_machine_instance_types = map[string]interface{}{}
 			}
+			items_machine_instance_types[i_machine_instance_types].Id = StringFromAPI(m_machine_instance_types["id"])
 			items_machine_instance_types[i_machine_instance_types].MachineId = StringFromAPI(m_machine_instance_types["machineId"])
 			items_machine_instance_types[i_machine_instance_types].InstanceTypeId = StringFromAPI(m_machine_instance_types["instanceTypeId"])
 			// deprecations: nested field — expand manually if needed

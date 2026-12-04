@@ -103,6 +103,7 @@ Read-Only:
 
 - `created` (String) Date and time the Machine Instance Type was created
 - `deprecations` (Attributes List) Deprecations active for this resource. Returned only if there are active deprecations. (see [below for nested schema](#nestedatt--machine_instance_types--deprecations))
+- `id` (String) Deprecated: Use `machineId` when identifying a Machine/Instance Type association. This field will be removed on July 9th, 2026 0:00 UTC.
 - `instance_type_id` (String) ID of the associated Instance Type
 - `machine_id` (String) ID of the associated Machine
 - `updated` (String) Date and time the Machine Instance Type was last updated

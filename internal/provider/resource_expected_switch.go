@@ -26,34 +26,27 @@ type ExpectedSwitchResource struct {
 }
 
 type ExpectedSwitchResourceModel struct {
-	Id                 types.String                       `tfsdk:"id"`
-	SiteId             types.String                       `tfsdk:"site_id"`
-	BmcMacAddress      types.String                       `tfsdk:"bmc_mac_address"`
-	DefaultBmcUsername types.String                       `tfsdk:"default_bmc_username"`
-	DefaultBmcPassword types.String                       `tfsdk:"default_bmc_password"`
-	SwitchSerialNumber types.String                       `tfsdk:"switch_serial_number"`
-	NvOsUsername       types.String                       `tfsdk:"nv_os_username"`
-	NvOsPassword       types.String                       `tfsdk:"nv_os_password"`
-	NvosInterfaces     []ExpectedSwitchNvosInterfacesItem `tfsdk:"nvos_interfaces"`
-	NvosMacAddresses   types.List                         `tfsdk:"nvos_mac_addresses"`
-	RackId             types.String                       `tfsdk:"rack_id"`
-	BmcIpAddress       types.String                       `tfsdk:"bmc_ip_address"`
-	Name               types.String                       `tfsdk:"name"`
-	Manufacturer       types.String                       `tfsdk:"manufacturer"`
-	Model              types.String                       `tfsdk:"model"`
-	Description        types.String                       `tfsdk:"description"`
-	SlotId             types.Int64                        `tfsdk:"slot_id"`
-	TrayIdx            types.Int64                        `tfsdk:"tray_idx"`
-	HostId             types.Int64                        `tfsdk:"host_id"`
-	Labels             types.Map                          `tfsdk:"labels"`
-	Created            types.String                       `tfsdk:"created"`
-	Updated            types.String                       `tfsdk:"updated"`
-	ExpectedSwitchId   types.String                       `tfsdk:"expected_switch_id"`
-}
-
-type ExpectedSwitchNvosInterfacesItem struct {
-	MacAddress types.String `tfsdk:"mac_address"`
-	IsPrimary  types.Bool   `tfsdk:"is_primary"`
+	Id                 types.String `tfsdk:"id"`
+	SiteId             types.String `tfsdk:"site_id"`
+	BmcMacAddress      types.String `tfsdk:"bmc_mac_address"`
+	DefaultBmcUsername types.String `tfsdk:"default_bmc_username"`
+	DefaultBmcPassword types.String `tfsdk:"default_bmc_password"`
+	SwitchSerialNumber types.String `tfsdk:"switch_serial_number"`
+	NvOsUsername       types.String `tfsdk:"nv_os_username"`
+	NvOsPassword       types.String `tfsdk:"nv_os_password"`
+	RackId             types.String `tfsdk:"rack_id"`
+	BmcIpAddress       types.String `tfsdk:"bmc_ip_address"`
+	Name               types.String `tfsdk:"name"`
+	Manufacturer       types.String `tfsdk:"manufacturer"`
+	Model              types.String `tfsdk:"model"`
+	Description        types.String `tfsdk:"description"`
+	SlotId             types.Int64  `tfsdk:"slot_id"`
+	TrayIdx            types.Int64  `tfsdk:"tray_idx"`
+	HostId             types.Int64  `tfsdk:"host_id"`
+	Labels             types.Map    `tfsdk:"labels"`
+	Created            types.String `tfsdk:"created"`
+	Updated            types.String `tfsdk:"updated"`
+	ExpectedSwitchId   types.String `tfsdk:"expected_switch_id"`
 }
 
 func (r *ExpectedSwitchResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -82,13 +75,13 @@ func (r *ExpectedSwitchResource) Schema(_ context.Context, _ resource.SchemaRequ
 				Required:    false,
 				Optional:    true,
 				Computed:    true,
-				Description: "Username for accessing the Expected Switch's BMC (no API length limit; the BMC's username policy still applies)",
+				Description: "Username for accessing the Expected Switch's BMC",
 			},
 			"default_bmc_password": schema.StringAttribute{
 				Required:    false,
 				Optional:    true,
 				Computed:    true,
-				Description: "Password for accessing the Expected Switch's BMC (up to 255 characters; the BMC's password policy still applies)",
+				Description: "Password for accessing the Expected Switch's BMC",
 			},
 			"switch_serial_number": schema.StringAttribute{
 				Required:    true,
@@ -108,35 +101,6 @@ func (r *ExpectedSwitchResource) Schema(_ context.Context, _ resource.SchemaRequ
 				Computed:    true,
 				Description: "NvOS password for the Expected Switch",
 			},
-			"nvos_interfaces": schema.ListNestedAttribute{
-				Required:    true,
-				Optional:    false,
-				Computed:    false,
-				Description: "Required NVOS ethernet ports of the Expected Switch. Mark one entry primary to choose eth0; when none is marked, the first entry on a multi-port switch defaults to primary and a single-port switch is always its own primary. The deprecated `nvosMacAddresses` field is ignored even when both fields are supplied.",
-				NestedObject: schema.NestedAttributeObject{
-					Attributes: map[string]schema.Attribute{
-						"mac_address": schema.StringAttribute{
-							Required:    true,
-							Optional:    false,
-							Computed:    false,
-							Description: "MAC address of this NVOS ethernet port.",
-						},
-						"is_primary": schema.BoolAttribute{
-							Required:    false,
-							Optional:    true,
-							Computed:    true,
-							Description: "Whether this port is the primary (eth0) NVOS port that NICo manages through RMS. At most one port per switch can be primary; when no port is marked, the first port on a multi-port switch defaults to primary and a single-port switch is always its own primary.",
-						},
-					},
-				},
-			},
-			"nvos_mac_addresses": schema.ListAttribute{
-				ElementType: types.StringType,
-				Required:    false,
-				Optional:    true,
-				Computed:    true,
-				Description: "Deprecated and ignored. This field never configures NVOS ports or primary selection, regardless of its contents. Use `nvosInterfaces`, including in replace-all entries. Supplying both fields is allowed; only `nvosInterfaces` takes effect.",
-			},
 			"rack_id": schema.StringAttribute{
 				Required:    false,
 				Optional:    true,
@@ -147,7 +111,7 @@ func (r *ExpectedSwitchResource) Schema(_ context.Context, _ resource.SchemaRequ
 				Required:    false,
 				Optional:    true,
 				Computed:    true,
-				Description: "Optional BMC IP address (IPv4 or IPv6). When set, pre-allocates a reserved IP for the BMC. It must not be unspecified, multicast, or IPv4 limited broadcast.",
+				Description: "Optional BMC IP address (IPv4 or IPv6). When set, pre-allocates a reserved IP for the BMC.",
 			},
 			"name": schema.StringAttribute{
 				Required:    false,
@@ -264,25 +228,6 @@ func (r *ExpectedSwitchResource) Create(ctx context.Context, req resource.Create
 	if !data.NvOsPassword.IsNull() && !data.NvOsPassword.IsUnknown() {
 		body["nvOsPassword"] = data.NvOsPassword.ValueString()
 	}
-	if len(data.NvosInterfaces) > 0 {
-		items_nvos_interfaces := make([]map[string]interface{}, len(data.NvosInterfaces))
-		for i_nvos_interfaces, item_nvos_interfaces := range data.NvosInterfaces {
-			m_nvos_interfaces := map[string]interface{}{}
-			if !item_nvos_interfaces.MacAddress.IsNull() {
-				m_nvos_interfaces["macAddress"] = item_nvos_interfaces.MacAddress.ValueString()
-			}
-			if !item_nvos_interfaces.IsPrimary.IsNull() {
-				m_nvos_interfaces["isPrimary"] = item_nvos_interfaces.IsPrimary.ValueBool()
-			}
-			items_nvos_interfaces[i_nvos_interfaces] = m_nvos_interfaces
-		}
-		body["nvosInterfaces"] = items_nvos_interfaces
-	}
-	if !data.NvosMacAddresses.IsNull() && !data.NvosMacAddresses.IsUnknown() {
-		var sl_nvos_mac_addresses []string
-		data.NvosMacAddresses.ElementsAs(ctx, &sl_nvos_mac_addresses, false)
-		body["nvosMacAddresses"] = sl_nvos_mac_addresses
-	}
 	if !data.RackId.IsNull() && !data.RackId.IsUnknown() {
 		body["rackId"] = data.RackId.ValueString()
 	}
@@ -316,7 +261,7 @@ func (r *ExpectedSwitchResource) Create(ctx context.Context, req resource.Create
 		body["labels"] = m_labels
 	}
 
-	url := r.client.ResolvePath("/v2/org/{org}/nico/expected-switch/all", map[string]string{})
+	url := r.client.ResolvePath("/v2/org/{org}/nico/expected-switch", map[string]string{})
 	result, err := r.client.Post(ctx, url, body)
 	if err != nil {
 		resp.Diagnostics.AddError("Error creating Expected Switch", err.Error())
@@ -332,27 +277,6 @@ func (r *ExpectedSwitchResource) Create(ctx context.Context, req resource.Create
 	data.SwitchSerialNumber = StringFromAPI(result["switchSerialNumber"])
 	data.NvOsUsername = StringFromAPI(result["nvOsUsername"])
 	data.NvOsPassword = StringFromAPI(result["nvOsPassword"])
-	if rawItems_nvos_interfaces, ok := result["nvosInterfaces"].([]interface{}); ok && rawItems_nvos_interfaces != nil {
-		items_nvos_interfaces := make([]ExpectedSwitchNvosInterfacesItem, len(rawItems_nvos_interfaces))
-		for i_nvos_interfaces, raw_nvos_interfaces := range rawItems_nvos_interfaces {
-			m_nvos_interfaces, _ := raw_nvos_interfaces.(map[string]interface{})
-			if m_nvos_interfaces == nil {
-				m_nvos_interfaces = map[string]interface{}{}
-			}
-			items_nvos_interfaces[i_nvos_interfaces].MacAddress = StringFromAPI(m_nvos_interfaces["macAddress"])
-			items_nvos_interfaces[i_nvos_interfaces].IsPrimary = BoolFromAPI(m_nvos_interfaces["isPrimary"])
-		}
-		data.NvosInterfaces = items_nvos_interfaces
-	} else {
-		data.NvosInterfaces = nil
-	}
-	if rawSlice_nvos_mac_addresses := StringSliceFromAPI(result["nvosMacAddresses"]); rawSlice_nvos_mac_addresses != nil {
-		lv, d := types.ListValueFrom(ctx, types.StringType, rawSlice_nvos_mac_addresses)
-		diags.Append(d...)
-		data.NvosMacAddresses = lv
-	} else {
-		data.NvosMacAddresses = types.ListNull(types.StringType)
-	}
 	data.RackId = StringFromAPI(result["rackId"])
 	data.BmcIpAddress = StringFromAPI(result["bmcIpAddress"])
 	data.Name = StringFromAPI(result["name"])
@@ -403,27 +327,6 @@ func (r *ExpectedSwitchResource) Read(ctx context.Context, req resource.ReadRequ
 	data.SwitchSerialNumber = StringFromAPI(result["switchSerialNumber"])
 	data.NvOsUsername = StringFromAPI(result["nvOsUsername"])
 	data.NvOsPassword = StringFromAPI(result["nvOsPassword"])
-	if rawItems_nvos_interfaces, ok := result["nvosInterfaces"].([]interface{}); ok && rawItems_nvos_interfaces != nil {
-		items_nvos_interfaces := make([]ExpectedSwitchNvosInterfacesItem, len(rawItems_nvos_interfaces))
-		for i_nvos_interfaces, raw_nvos_interfaces := range rawItems_nvos_interfaces {
-			m_nvos_interfaces, _ := raw_nvos_interfaces.(map[string]interface{})
-			if m_nvos_interfaces == nil {
-				m_nvos_interfaces = map[string]interface{}{}
-			}
-			items_nvos_interfaces[i_nvos_interfaces].MacAddress = StringFromAPI(m_nvos_interfaces["macAddress"])
-			items_nvos_interfaces[i_nvos_interfaces].IsPrimary = BoolFromAPI(m_nvos_interfaces["isPrimary"])
-		}
-		data.NvosInterfaces = items_nvos_interfaces
-	} else {
-		data.NvosInterfaces = nil
-	}
-	if rawSlice_nvos_mac_addresses := StringSliceFromAPI(result["nvosMacAddresses"]); rawSlice_nvos_mac_addresses != nil {
-		lv, d := types.ListValueFrom(ctx, types.StringType, rawSlice_nvos_mac_addresses)
-		diags.Append(d...)
-		data.NvosMacAddresses = lv
-	} else {
-		data.NvosMacAddresses = types.ListNull(types.StringType)
-	}
 	data.RackId = StringFromAPI(result["rackId"])
 	data.BmcIpAddress = StringFromAPI(result["bmcIpAddress"])
 	data.Name = StringFromAPI(result["name"])
@@ -472,25 +375,6 @@ func (r *ExpectedSwitchResource) Update(ctx context.Context, req resource.Update
 	}
 	if !data.NvOsPassword.IsNull() && !data.NvOsPassword.IsUnknown() {
 		body["nvOsPassword"] = data.NvOsPassword.ValueString()
-	}
-	if len(data.NvosInterfaces) > 0 {
-		items_nvos_interfaces := make([]map[string]interface{}, len(data.NvosInterfaces))
-		for i_nvos_interfaces, item_nvos_interfaces := range data.NvosInterfaces {
-			m_nvos_interfaces := map[string]interface{}{}
-			if !item_nvos_interfaces.MacAddress.IsNull() {
-				m_nvos_interfaces["macAddress"] = item_nvos_interfaces.MacAddress.ValueString()
-			}
-			if !item_nvos_interfaces.IsPrimary.IsNull() {
-				m_nvos_interfaces["isPrimary"] = item_nvos_interfaces.IsPrimary.ValueBool()
-			}
-			items_nvos_interfaces[i_nvos_interfaces] = m_nvos_interfaces
-		}
-		body["nvosInterfaces"] = items_nvos_interfaces
-	}
-	if !data.NvosMacAddresses.IsNull() && !data.NvosMacAddresses.IsUnknown() {
-		var sl_nvos_mac_addresses []string
-		data.NvosMacAddresses.ElementsAs(ctx, &sl_nvos_mac_addresses, false)
-		body["nvosMacAddresses"] = sl_nvos_mac_addresses
 	}
 	if !data.RackId.IsNull() && !data.RackId.IsUnknown() {
 		body["rackId"] = data.RackId.ValueString()
@@ -544,27 +428,6 @@ func (r *ExpectedSwitchResource) Update(ctx context.Context, req resource.Update
 	data.SwitchSerialNumber = StringFromAPI(result["switchSerialNumber"])
 	data.NvOsUsername = StringFromAPI(result["nvOsUsername"])
 	data.NvOsPassword = StringFromAPI(result["nvOsPassword"])
-	if rawItems_nvos_interfaces, ok := result["nvosInterfaces"].([]interface{}); ok && rawItems_nvos_interfaces != nil {
-		items_nvos_interfaces := make([]ExpectedSwitchNvosInterfacesItem, len(rawItems_nvos_interfaces))
-		for i_nvos_interfaces, raw_nvos_interfaces := range rawItems_nvos_interfaces {
-			m_nvos_interfaces, _ := raw_nvos_interfaces.(map[string]interface{})
-			if m_nvos_interfaces == nil {
-				m_nvos_interfaces = map[string]interface{}{}
-			}
-			items_nvos_interfaces[i_nvos_interfaces].MacAddress = StringFromAPI(m_nvos_interfaces["macAddress"])
-			items_nvos_interfaces[i_nvos_interfaces].IsPrimary = BoolFromAPI(m_nvos_interfaces["isPrimary"])
-		}
-		data.NvosInterfaces = items_nvos_interfaces
-	} else {
-		data.NvosInterfaces = nil
-	}
-	if rawSlice_nvos_mac_addresses := StringSliceFromAPI(result["nvosMacAddresses"]); rawSlice_nvos_mac_addresses != nil {
-		lv, d := types.ListValueFrom(ctx, types.StringType, rawSlice_nvos_mac_addresses)
-		diags.Append(d...)
-		data.NvosMacAddresses = lv
-	} else {
-		data.NvosMacAddresses = types.ListNull(types.StringType)
-	}
 	data.RackId = StringFromAPI(result["rackId"])
 	data.BmcIpAddress = StringFromAPI(result["bmcIpAddress"])
 	data.Name = StringFromAPI(result["name"])
@@ -610,27 +473,6 @@ func (r *ExpectedSwitchResource) populateModel(ctx context.Context, data *Expect
 	data.SwitchSerialNumber = StringFromAPI(result["switchSerialNumber"])
 	data.NvOsUsername = StringFromAPI(result["nvOsUsername"])
 	data.NvOsPassword = StringFromAPI(result["nvOsPassword"])
-	if rawItems_nvos_interfaces, ok := result["nvosInterfaces"].([]interface{}); ok && rawItems_nvos_interfaces != nil {
-		items_nvos_interfaces := make([]ExpectedSwitchNvosInterfacesItem, len(rawItems_nvos_interfaces))
-		for i_nvos_interfaces, raw_nvos_interfaces := range rawItems_nvos_interfaces {
-			m_nvos_interfaces, _ := raw_nvos_interfaces.(map[string]interface{})
-			if m_nvos_interfaces == nil {
-				m_nvos_interfaces = map[string]interface{}{}
-			}
-			items_nvos_interfaces[i_nvos_interfaces].MacAddress = StringFromAPI(m_nvos_interfaces["macAddress"])
-			items_nvos_interfaces[i_nvos_interfaces].IsPrimary = BoolFromAPI(m_nvos_interfaces["isPrimary"])
-		}
-		data.NvosInterfaces = items_nvos_interfaces
-	} else {
-		data.NvosInterfaces = nil
-	}
-	if rawSlice_nvos_mac_addresses := StringSliceFromAPI(result["nvosMacAddresses"]); rawSlice_nvos_mac_addresses != nil {
-		lv, d := types.ListValueFrom(ctx, types.StringType, rawSlice_nvos_mac_addresses)
-		diags.Append(d...)
-		data.NvosMacAddresses = lv
-	} else {
-		data.NvosMacAddresses = types.ListNull(types.StringType)
-	}
 	data.RackId = StringFromAPI(result["rackId"])
 	data.BmcIpAddress = StringFromAPI(result["bmcIpAddress"])
 	data.Name = StringFromAPI(result["name"])

@@ -17,7 +17,6 @@ resource "nico_expected_switch" "example" {
   site_id                        = "site-id-value"
   bmc_mac_address                = "bmc-mac-address-value"
   switch_serial_number           = "switch-serial-number-value"
-  nvos_interfaces                = # TODO
   name                           = "name-value"
   description                    = "description-value"
   labels                         = {
@@ -32,15 +31,14 @@ resource "nico_expected_switch" "example" {
 ### Required
 
 - `bmc_mac_address` (String) MAC address of the Expected Switch's BMC (Baseboard Management Controller)
-- `nvos_interfaces` (Attributes List) Required NVOS ethernet ports of the Expected Switch. Mark one entry primary to choose eth0; when none is marked, the first entry on a multi-port switch defaults to primary and a single-port switch is always its own primary. The deprecated `nvosMacAddresses` field is ignored even when both fields are supplied. (see [below for nested schema](#nestedatt--nvos_interfaces))
 - `site_id` (String) ID of the site the Expected Switch belongs to
 - `switch_serial_number` (String) Serial number of the Expected Switch
 
 ### Optional
 
-- `bmc_ip_address` (String) Optional BMC IP address (IPv4 or IPv6). When set, pre-allocates a reserved IP for the BMC. It must not be unspecified, multicast, or IPv4 limited broadcast.
-- `default_bmc_password` (String) Password for accessing the Expected Switch's BMC (up to 255 characters; the BMC's password policy still applies)
-- `default_bmc_username` (String) Username for accessing the Expected Switch's BMC (no API length limit; the BMC's username policy still applies)
+- `bmc_ip_address` (String) Optional BMC IP address (IPv4 or IPv6). When set, pre-allocates a reserved IP for the BMC.
+- `default_bmc_password` (String) Password for accessing the Expected Switch's BMC
+- `default_bmc_username` (String) Username for accessing the Expected Switch's BMC
 - `description` (String) Description of this component
 - `expected_switch_id` (String) Path parameter: expected_switch_id.
 - `host_id` (Number) Host ID within the tray
@@ -50,7 +48,6 @@ resource "nico_expected_switch" "example" {
 - `name` (String) Display name for this component
 - `nv_os_password` (String) NvOS password for the Expected Switch
 - `nv_os_username` (String) NvOS username for the Expected Switch
-- `nvos_mac_addresses` (List of String) Deprecated and ignored. This field never configures NVOS ports or primary selection, regardless of its contents. Use `nvosInterfaces`, including in replace-all entries. Supplying both fields is allowed; only `nvosInterfaces` takes effect.
 - `rack_id` (String) Optional rack identifier for this component
 - `slot_id` (Number) Slot ID within the rack
 - `tray_idx` (Number) Tray index within the rack
@@ -60,14 +57,3 @@ resource "nico_expected_switch" "example" {
 - `created` (String) ISO 8601 datetime when the Expected Switch was created
 - `id` (String) The resource ID.
 - `updated` (String) ISO 8601 datetime when the Expected Switch was last updated
-
-<a id="nestedatt--nvos_interfaces"></a>
-### Nested Schema for `nvos_interfaces`
-
-Required:
-
-- `mac_address` (String) MAC address of this NVOS ethernet port.
-
-Optional:
-
-- `is_primary` (Boolean) Whether this port is the primary (eth0) NVOS port that NICo manages through RMS. At most one port per switch can be primary; when no port is marked, the first port on a multi-port switch defaults to primary and a single-port switch is always its own primary.

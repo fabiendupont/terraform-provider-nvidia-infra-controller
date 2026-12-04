@@ -28,29 +28,27 @@ output "site_name" {
 ### Optional
 
 - `id` (String) ID of the resource to retrieve. When set, returns a single resource.
-- `include_gpu_stats` (String) Include a per-Site breakdown of GPU counts grouped by GPU type. Requires Provider Admin role.
 - `include_machine_stats` (String) Include a breakdown of Machine counts by lifecycle status and health. Requires Provider Admin role.
-- `infrastructure_provider_id` (String) Filter Sites by Infrastructure Provider ID. Deprecated: Infrastructure Provider is now inferred from the org's membership.
+- `infrastructure_provider_id` (String) Filter Sites by Infrastructure Provider ID
 - `is_flow_enabled` (String) Filter Sites by NICo Flow enabled flag. Requires Provider Admin role.
 - `is_native_networking_enabled` (String) Filter Sites by native networking enabled flag. Requires Provider Admin role.
 - `is_network_security_group_enabled` (String) Filter Sites by network security group enabled flag. Requires Provider Admin role.
 - `is_nv_link_partition_enabled` (String) Filter Sites by NVLink partitioning enabled flag. Requires Provider Admin role.
 - `query` (String) Search for matches across all Sites. Input will be matched against name, description, location, contact, and status fields
 - `status` (String) Filter Sites by Status. Can be specified multiple times to filter on more than one status
-- `tenant_id` (String) Filter Sites by Tenant ID. Deprecated: Tenant is now inferred from the org's membership.
+- `tenant_id` (String) Filter Sites by Tenant ID
 
 ### Read-Only
 
 - `capabilities` (Attributes) Site capabilities used for feature availability and configuration (see [below for nested schema](#nestedatt--capabilities))
-- `contact` (String) Site contact information. Null when unset
+- `contact` (Attributes) Site contact information (see [below for nested schema](#nestedatt--contact))
 - `created` (String) Date/time when the Site was created
 - `description` (String) Optional description for the Site
-- `gpu_stats` (Attributes List) GPU counts grouped by GPU type for the Site. Populated on Site list requests when includeGpuStats is true; null otherwise. Sites without GPUs return an empty array when requested (see [below for nested schema](#nestedatt--gpu_stats))
 - `is_online` (Boolean) Indicates if the Site is currently reachable from Cloud
 - `is_serial_console_enabled` (Boolean) Indicates if Serial Console is enabled for the Site by the Provider
 - `is_serial_console_ssh_keys_enabled` (Boolean) Only visible to Tenant retrieving the Site. Indicates if Serial Console access using SSH Keys is enabled by Tenant
-- `location` (String) Site location information. Null when unset
-- `machine_stats` (String) Machine counts by status for the Site. Populated on Site list requests when includeMachineStats is true; null otherwise. Sites with no Machines or Allocations return zeroed statistics when requested
+- `location` (Attributes) Site location information (see [below for nested schema](#nestedatt--location))
+- `machine_stats` (Attributes) Machine counts by status for the Site (see [below for nested schema](#nestedatt--machine_stats))
 - `name` (String) Name of the Site
 - `org` (String) NGC organization ID of the Infrastructure Provider that owns the Site
 - `registration_token` (String) Token that can be used to register a Site. Value only exposed to Provider
@@ -68,23 +66,162 @@ output "site_name" {
 
 Read-Only:
 
-- `dps_power_management` (Boolean) Whether this Site accepts non-empty power resource groups and power profiles for DPS power management. When false, omission and explicit clearing remain allowed.
 - `flow` (Boolean) Whether the Site supports Flow-based operations
 - `image_based_operating_system` (Boolean) Whether the Site supports image-based operating system provisioning
 - `native_networking` (Boolean) Whether the Site supports native networking
 - `network_security_group` (Boolean) Whether the Site supports Network Security Groups
 - `nv_link_partition` (Boolean) Whether the Site supports NVLink partitioning
-- `vpc_slaac` (Boolean) Whether the latest successfully stored Site configuration inventory reports that Core supports VPCs with SLAAC enabled. False also represents a missing Site configuration or an inventory report that omits the capability. This value is managed by Site configuration inventory and cannot be updated through the Site API.
 
 
-<a id="nestedatt--gpu_stats"></a>
-### Nested Schema for `gpu_stats`
+<a id="nestedatt--contact"></a>
+### Nested Schema for `contact`
 
 Read-Only:
 
-- `gpus` (Number) Total number of GPUs (summation of all Machine GPU capability counts)
-- `machines` (Number) Number of machines that have this GPU capability
-- `name` (String) GPU name from the MachineCapability record
+- `email` (String) Email address of the Site contact
+
+
+<a id="nestedatt--location"></a>
+### Nested Schema for `location`
+
+Read-Only:
+
+- `city` (String) City where the site is located
+- `country` (String) Country where the site is located
+- `state` (String) State where the site is located
+
+
+<a id="nestedatt--machine_stats"></a>
+### Nested Schema for `machine_stats`
+
+Read-Only:
+
+- `total` (Number) Total number of Machines at the Site
+- `total_by_allocation` (Attributes) Machine counts grouped by allocation and usage state (see [below for nested schema](#nestedatt--machine_stats--total_by_allocation))
+- `total_by_health` (Attributes) Machine counts grouped by health state (see [below for nested schema](#nestedatt--machine_stats--total_by_health))
+- `total_by_status` (Attributes) Machine counts grouped by Machine status (see [below for nested schema](#nestedatt--machine_stats--total_by_status))
+- `total_by_status_and_health` (Attributes) Machine health counts grouped by Machine status (see [below for nested schema](#nestedatt--machine_stats--total_by_status_and_health))
+
+<a id="nestedatt--machine_stats--total_by_allocation"></a>
+### Nested Schema for `machine_stats.total_by_allocation`
+
+Read-Only:
+
+- `allocated_in_use` (Number) Number of allocated Machines currently in use
+- `allocated_not_in_use` (Number) Number of allocated Machines not currently in use
+- `unallocated` (Number) Number of Machines not currently allocated
+
+
+<a id="nestedatt--machine_stats--total_by_health"></a>
+### Nested Schema for `machine_stats.total_by_health`
+
+Read-Only:
+
+- `healthy` (Number) Number of healthy Machines
+- `unhealthy` (Number) Number of unhealthy Machines
+
+
+<a id="nestedatt--machine_stats--total_by_status"></a>
+### Nested Schema for `machine_stats.total_by_status`
+
+Read-Only:
+
+- `decommissioned` (Number) Number of Machines in Decommissioned status
+- `error` (Number) Number of Machines in Error status
+- `in_use` (Number) Number of Machines in InUse status
+- `initializing` (Number) Number of Machines in Initializing status
+- `maintenance` (Number) Number of Machines in Maintenance status
+- `ready` (Number) Number of Machines in Ready status
+- `reset` (Number) Number of Machines in Reset status
+- `unknown` (Number) Number of Machines in Unknown status
+
+
+<a id="nestedatt--machine_stats--total_by_status_and_health"></a>
+### Nested Schema for `machine_stats.total_by_status_and_health`
+
+Read-Only:
+
+- `decommissioned` (Attributes) Health breakdown for Machines in Decommissioned status (see [below for nested schema](#nestedatt--machine_stats--total_by_status_and_health--decommissioned))
+- `error` (Attributes) Health breakdown for Machines in Error status (see [below for nested schema](#nestedatt--machine_stats--total_by_status_and_health--error))
+- `in_use` (Attributes) Health breakdown for Machines in InUse status (see [below for nested schema](#nestedatt--machine_stats--total_by_status_and_health--in_use))
+- `initializing` (Attributes) Health breakdown for Machines in Initializing status (see [below for nested schema](#nestedatt--machine_stats--total_by_status_and_health--initializing))
+- `maintenance` (Attributes) Health breakdown for Machines in Maintenance status (see [below for nested schema](#nestedatt--machine_stats--total_by_status_and_health--maintenance))
+- `ready` (Attributes) Health breakdown for Machines in Ready status (see [below for nested schema](#nestedatt--machine_stats--total_by_status_and_health--ready))
+- `reset` (Attributes) Health breakdown for Machines in Reset status (see [below for nested schema](#nestedatt--machine_stats--total_by_status_and_health--reset))
+- `unknown` (Attributes) Health breakdown for Machines in Unknown status (see [below for nested schema](#nestedatt--machine_stats--total_by_status_and_health--unknown))
+
+<a id="nestedatt--machine_stats--total_by_status_and_health--decommissioned"></a>
+### Nested Schema for `machine_stats.total_by_status_and_health.decommissioned`
+
+Read-Only:
+
+- `healthy` (Number) Number of healthy Machines
+- `unhealthy` (Number) Number of unhealthy Machines
+
+
+<a id="nestedatt--machine_stats--total_by_status_and_health--error"></a>
+### Nested Schema for `machine_stats.total_by_status_and_health.error`
+
+Read-Only:
+
+- `healthy` (Number) Number of healthy Machines
+- `unhealthy` (Number) Number of unhealthy Machines
+
+
+<a id="nestedatt--machine_stats--total_by_status_and_health--in_use"></a>
+### Nested Schema for `machine_stats.total_by_status_and_health.in_use`
+
+Read-Only:
+
+- `healthy` (Number) Number of healthy Machines
+- `unhealthy` (Number) Number of unhealthy Machines
+
+
+<a id="nestedatt--machine_stats--total_by_status_and_health--initializing"></a>
+### Nested Schema for `machine_stats.total_by_status_and_health.initializing`
+
+Read-Only:
+
+- `healthy` (Number) Number of healthy Machines
+- `unhealthy` (Number) Number of unhealthy Machines
+
+
+<a id="nestedatt--machine_stats--total_by_status_and_health--maintenance"></a>
+### Nested Schema for `machine_stats.total_by_status_and_health.maintenance`
+
+Read-Only:
+
+- `healthy` (Number) Number of healthy Machines
+- `unhealthy` (Number) Number of unhealthy Machines
+
+
+<a id="nestedatt--machine_stats--total_by_status_and_health--ready"></a>
+### Nested Schema for `machine_stats.total_by_status_and_health.ready`
+
+Read-Only:
+
+- `healthy` (Number) Number of healthy Machines
+- `unhealthy` (Number) Number of unhealthy Machines
+
+
+<a id="nestedatt--machine_stats--total_by_status_and_health--reset"></a>
+### Nested Schema for `machine_stats.total_by_status_and_health.reset`
+
+Read-Only:
+
+- `healthy` (Number) Number of healthy Machines
+- `unhealthy` (Number) Number of unhealthy Machines
+
+
+<a id="nestedatt--machine_stats--total_by_status_and_health--unknown"></a>
+### Nested Schema for `machine_stats.total_by_status_and_health.unknown`
+
+Read-Only:
+
+- `healthy` (Number) Number of healthy Machines
+- `unhealthy` (Number) Number of unhealthy Machines
+
+
 
 
 <a id="nestedatt--status_history"></a>

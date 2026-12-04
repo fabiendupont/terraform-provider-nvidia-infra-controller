@@ -28,7 +28,7 @@ output "instance_name" {
 ### Optional
 
 - `id` (String) ID of the resource to retrieve. When set, returns a single resource.
-- `infrastructure_provider_id` (String) Filter by Infrastructure Provider ID. Deprecated: Instances will no longer be filtered by Infrastructure Provider; results are scoped to the org's Tenant. Use the siteId parameter to scope results to a specific Infrastructure Provider's Sites.
+- `infrastructure_provider_id` (String) Filter by Infrastructure Provider ID
 - `instance_type_id` (String) Filter by instance type ID. Can be specified multiple times to filter on more than one instance type.
 - `ip_address` (String) Filter by IP address. Can be specified multiple times to filter on more than one IP address.
 - `machine_id` (String) Filter by machine ID. Can be specified multiple times to filter on more than one machine.
@@ -55,15 +55,13 @@ output "instance_name" {
 - `is_update_pending` (Boolean) Indicates whether an update is available for the Instance. Updates can be applied on reboot
 - `labels` (Map of String) User-specified Instance labels
 - `network_security_group_inherited` (Boolean) Indicates if the Network Security Group is inherited from VPC
-- `network_security_group_propagation_details` (String) Network Security Group propagation details. Null when no details are available, including when no Network Security Group is attached or inherited.
-- `nv_link_interfaces` (Attributes List) Stored NVLink Interface records for the Instance. The list can include interfaces in `Deleting` status and can contain both retiring and replacement records for the same GPU. (see [below for nested schema](#nestedatt--nv_link_interfaces))
+- `network_security_group_propagation_details` (Attributes) Propagation details for the attached Network Security Group (see [below for nested schema](#nestedatt--network_security_group_propagation_details))
+- `nv_link_interfaces` (Attributes List) NVLinkInterfaces are list of the NVLinkInterface associated with the Instance (see [below for nested schema](#nestedatt--nv_link_interfaces))
 - `phone_home_enabled` (Boolean) Indicates whether the Phone Home service should be enabled or disabled for the Instance
-- `power_profile` (String) External power provisioning profile associated with the Instance.
 - `secondary_vpc_ids` (List of String) IDs of VPCs attached to the Instance through non-primary interfaces
 - `serial_console_url` (String) Serial Console URL for the Instance. Format: ssh://<id>@siteSerialConsoleHostname
-- `spectrum_x_attachments` (Attributes List) SpectrumXAttachments are list of the SpectrumXAttachment associated with the Instance (see [below for nested schema](#nestedatt--spectrum_x_attachments))
 - `ssh_key_group_ids` (List of String) IDs of SSH Key Groups associated with this Instance
-- `ssh_key_groups` (Attributes List) SSH Key Groups associated with this Instance, in summary form (see [below for nested schema](#nestedatt--ssh_key_groups))
+- `ssh_key_groups` (Attributes List) IDs of SSH Key Groups associated with this Instance (see [below for nested schema](#nestedatt--ssh_key_groups))
 - `status_history` (Attributes List) Chronological status history for the Instance (see [below for nested schema](#nestedatt--status_history))
 - `tenant_id` (String) ID of the Tenant the Instance belongs to
 - `tpm_ek_certificate` (String) base64 encoded TPM EK Certificate associated with this Instance
@@ -100,7 +98,6 @@ Read-Only:
 
 Read-Only:
 
-- `dpu_target` (String) Immutable DPU placement policy for DpfHelmChart services; null for KubernetesPod services
 - `id` (String) Unique identifier for the DPU Extension Service
 - `latest_version` (String) Latest version of the DPU Extension Service
 - `name` (String) Name for the DPU Extension Service. Must be unique for a given Tenant
@@ -137,22 +134,44 @@ Read-Only:
 - `device` (String) Name of the device to use
 - `device_instance` (Number) Index of the device, used to identify which interface card to attache the Partition to
 - `id` (String) Unique UUID v4 identifier for the Interface
-- `inline_routing_profile` (String) Inline interface-local routing profile options. Only valid for VPC-backed interfaces.
+- `inline_routing_profile` (String) Inline interface-local routing profile options. Only valid for VPC Prefix-based interfaces.
 - `instance_id` (String) ID of the associated Instance
-- `instance_tenant_id` (String) ID of the Tenant that owns the associated Instance when it differs from the selected VPC or VPC Prefix owner; null when the owners match
 - `ip_addresses` (List of String) A list of IPv4 or IPv6 addresses
-- `ip_families` (List of String) Address families requested for Controller prefix selection
-- `ip_prefixes` (List of String) Reported IPv4 or IPv6 prefixes in CIDR notation, ordered IPv4 before IPv6. This list is independent of `ipAddresses`; SLAAC can report an IPv6 prefix without a fixed host address. Match prefixes and addresses by address family, not list position. Empty when no prefixes are available.
-- `is_physical` (Boolean) Indicates whether the network is bound on a physical Interface
+- `is_physical` (Boolean) IsPhysical indicates whether the Subnet is bound on a physical Interface
 - `mac_address` (String) MAC address of the Interface
-- `requested_ip_address` (String) Explicitly requested IP address for the interface. This is only used with an explicit `vpcPrefixId` and is not valid with `subnetId` or VPC-selected interfaces. The least-significant host bit must be 1.
+- `requested_ip_address` (String) Explicitly requested IP address for the interface. This is only used for VPC Prefix-based interfaces and is not valid for Subnet-based interfaces. The least-significant host bit must be 1.
 - `status` (String) Status of the Interface
 - `subnet_id` (String) ID of the associated Subnet
 - `updated` (String) Date/time when the Interface was last updated
 - `virtual_function_id` (Number) Must be specified if isPhysical is false
-- `vpc_id` (String) ID of the VPC from which the Controller selects a prefix
-- `vpc_prefix_id` (String) ID of the VPC Prefix explicitly selected by the caller
-- `vpc_tenant_id` (String) ID of the Tenant that owns the selected VPC or VPC Prefix when it differs from the Instance owner; null when the owners match
+- `vpc_prefix_id` (String) ID of the associated VPCPrefix
+
+
+<a id="nestedatt--network_security_group_propagation_details"></a>
+### Nested Schema for `network_security_group_propagation_details`
+
+Read-Only:
+
+- `deprecations` (Attributes List) Deprecations active for this resource. Returned only if there are active deprecations. (see [below for nested schema](#nestedatt--network_security_group_propagation_details--deprecations))
+- `detailed_status` (String) The detailed propagation status that was actually returned from NICo
+- `details` (String) Additional details for the status
+- `object_id` (String) The ID of the object (VPC/Instance etc.)
+- `related_instance_ids` (List of String) IDs of the instances involved in determining the propagation status
+- `status` (String) The simplified propagation status that reduces the actual status to just a few values
+- `unpropagated_instance_ids` (List of String) IDs of Instances associated with the object that have not yet updated their Network Security Group rules
+
+<a id="nestedatt--network_security_group_propagation_details--deprecations"></a>
+### Nested Schema for `network_security_group_propagation_details.deprecations`
+
+Read-Only:
+
+- `attribute` (String) Name of the attribute that is deprecated. Omitted if queryParam or endpoint is being deprecated.
+- `endpoint` (String) API endpoint that is deprecated. Omitted if attribute or queryParam is being deprecated.
+- `notice` (String) Message describing the deprecation
+- `query_param` (String) Query parameter that is deprecated. Omitted if attribute or endpoint is being deprecated.
+- `replaced_by` (String) Name of the attribute, query parameter, or endpoint that replaces the deprecated item. Omitted if no replacement is available.
+- `take_action_by` (String) Date/time by which clients should migrate away from the deprecated API surface
+
 
 
 <a id="nestedatt--nv_link_interfaces"></a>
@@ -166,7 +185,7 @@ Read-Only:
 - `gpu_guid` (String) Unique ID of the GPU
 - `id` (String) Unique UUID v4 identifier for the NVLinkInterface
 - `instance_id` (String) ID of the associated Instance
-- `nv_link_domain_id` (String) Core-reported NVLink domain UUID associated with this Interface, not the rack group ID returned by the Domain API.
+- `nv_link_domain_id` (String) ID of the NVLink Domain associated with this Interface
 - `nv_link_logical_partition_id` (String) ID of the NVLink Logical Partition associated with this interface
 - `status` (String) Status of the NVLinkInterface
 - `updated` (String) Date/time when the NVLinkInterface was last updated
@@ -185,52 +204,86 @@ Read-Only:
 
 
 
-<a id="nestedatt--spectrum_x_attachments"></a>
-### Nested Schema for `spectrum_x_attachments`
-
-Read-Only:
-
-- `attachment_type` (String) Type of SpectrumX attachment. `Virtual` is not currently supported and is rejected
-- `bridge_name` (String) OVS bridge the attachment uses. Set only for an `OVS` attachment
-- `created` (String) ISO datetime string for when the SpectrumX Attachment was created
-- `device` (String) SpectrumX device the Partition is attached over, matching the device description reported for the Machine's SpectrumX interfaces
-- `device_instance` (Number) Index of the device, identifying which interface card the Partition is attached to
-- `id` (String) Unique UUID v4 identifier for the SpectrumX Attachment
-- `instance_id` (String) ID of the associated Instance
-- `ip_address` (String) IP address the Site allocated for the attachment
-- `mac_address` (String) MAC address the Site allocated for the attachment
-- `ovn_network_name` (String) OVN network the OVS attachment maps onto. Set only for an `OVS` attachment, and optional even then
-- `spectrum_x_partition` (Attributes) Summary of the SpectrumX Partition (see [below for nested schema](#nestedatt--spectrum_x_attachments--spectrum_x_partition))
-- `spectrum_x_partition_id` (String) ID of the associated SpectrumX Partition
-- `status` (String) Status of the SpectrumX Attachment
-- `updated` (String) ISO datetime string for when the SpectrumX Attachment was last updated
-- `virtual_function_id` (Number) Virtual function the attachment uses. Not currently supported
-
-<a id="nestedatt--spectrum_x_attachments--spectrum_x_partition"></a>
-### Nested Schema for `spectrum_x_attachments.spectrum_x_partition`
-
-Read-Only:
-
-- `id` (String) ID of the SpectrumX Partition
-- `name` (String) Name of the SpectrumX Partition
-- `site_id` (String) ID of the Site the Partition belongs to
-- `status` (String) Status of the SpectrumX Partition
-- `vni` (Number) VXLAN Network Identifier allocated for the Partition
-
-
-
 <a id="nestedatt--ssh_key_groups"></a>
 ### Nested Schema for `ssh_key_groups`
 
 Read-Only:
 
-- `created` (String) Date/time when the SSH Key Group was created
-- `description` (String) Description of the SSH Key Group
-- `id` (String) Unique UUID v4 identifier for the SSH Key Group
+- `created` (String) Date/time when the SSH key was created
+- `description` (String) Description for the SSH Key Group, optional
+- `id` (String) Unique identifier for the SSH Key Group
 - `name` (String) Name of the SSH Key Group
+- `org` (String) Organization this SSH Key Group belongs to
+- `site_associations` (Attributes List) Sites the SSH Key Group is synced to (see [below for nested schema](#nestedatt--ssh_key_groups--site_associations))
+- `ssh_keys` (Attributes List) SSH Keys associated with this SSH Key Group (see [below for nested schema](#nestedatt--ssh_key_groups--ssh_keys))
 - `status` (String) Status of the SSH Key Group
-- `updated` (String) Date/time when the SSH Key Group was last updated
-- `version` (String) Keyset version of the SSH Key Group
+- `status_history` (Attributes List) History of the SSH Key Group states (see [below for nested schema](#nestedatt--ssh_key_groups--status_history))
+- `tenant_id` (String) ID of the Tenane the SSH Key Group belongs to
+- `updated` (String) Date/time when the SSH key was last updated
+- `version` (String) Version of the SSH Key Group
+
+<a id="nestedatt--ssh_key_groups--site_associations"></a>
+### Nested Schema for `ssh_key_groups.site_associations`
+
+Read-Only:
+
+- `created` (String) Date/time when the Site was created
+- `site` (Attributes) Summary of the Site (see [below for nested schema](#nestedatt--ssh_key_groups--site_associations--site))
+- `status` (String) Status of the SSHKeyGroupSiteAssociation
+- `updated` (String) Date/time when the Site was last updated
+- `version` (String) Version of the Key Group on Site
+
+<a id="nestedatt--ssh_key_groups--site_associations--site"></a>
+### Nested Schema for `ssh_key_groups.site_associations.site`
+
+Read-Only:
+
+- `capabilities` (Attributes) Site capabilities used for feature availability and configuration (see [below for nested schema](#nestedatt--ssh_key_groups--site_associations--site--capabilities))
+- `id` (String) Unique UUID v4 identifier for the Site
+- `infrastructure_provider_id` (String) ID of the Infrastructure Provider that owns the Site
+- `is_online` (Boolean) Indicates if the Site is currently reachable from Cloud
+- `is_serial_console_enabled` (Boolean) Indicates if Serial Console is enabled for the Site by the Provider
+- `name` (String) Name of the Site
+- `status` (String) Status of the Site
+
+<a id="nestedatt--ssh_key_groups--site_associations--site--capabilities"></a>
+### Nested Schema for `ssh_key_groups.site_associations.site.capabilities`
+
+Read-Only:
+
+- `flow` (Boolean) Whether the Site supports Flow-based operations
+- `image_based_operating_system` (Boolean) Whether the Site supports image-based operating system provisioning
+- `native_networking` (Boolean) Whether the Site supports native networking
+- `network_security_group` (Boolean) Whether the Site supports Network Security Groups
+- `nv_link_partition` (Boolean) Whether the Site supports NVLink partitioning
+
+
+
+
+<a id="nestedatt--ssh_key_groups--ssh_keys"></a>
+### Nested Schema for `ssh_key_groups.ssh_keys`
+
+Read-Only:
+
+- `created` (String) Date/time when the SSH key was created
+- `fingerprint` (String) SHA256 fingerprint of the public key
+- `id` (String) Unique identifier for the key
+- `name` (String) Name of the SSHKey
+- `org` (String) Organization the SSHKey belongs to
+- `tenant_id` (String) ID of the Tenant
+- `updated` (String) Date/time when the SSH key was last updated
+
+
+<a id="nestedatt--ssh_key_groups--status_history"></a>
+### Nested Schema for `ssh_key_groups.status_history`
+
+Read-Only:
+
+- `created` (String) Date/time when the associated entity assumed the status
+- `message` (String) Description of the state and cause/remedy in case of error
+- `status` (String) State of the associated entity at a particular time
+- `updated` (String) Date/time when the associated entity was last observed with this status
+
 
 
 <a id="nestedatt--status_history"></a>

@@ -36,7 +36,7 @@ resource "nico_expected_power_shelf" "example" {
 
 ### Optional
 
-- `bmc_ip_address` (String) Optional BMC IP address (IPv4 or IPv6). When set, pre-allocates a reserved IP for the BMC. It must not be unspecified, multicast, or IPv4 limited broadcast.
+- `bmc_ip_address` (String) Optional BMC IP address (IPv4 or IPv6). When set, pre-allocates a reserved IP for the BMC.
 - `default_bmc_password` (String) Password for accessing the Expected Power Shelf's BMC
 - `default_bmc_username` (String) Username for accessing the Expected Power Shelf's BMC
 - `description` (String) Description of this component

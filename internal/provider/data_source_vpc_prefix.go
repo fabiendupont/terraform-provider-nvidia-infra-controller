@@ -33,7 +33,6 @@ type VpcPrefixDataSourceModel struct {
 	Query             types.String                   `tfsdk:"query"`
 	IncludeUsageStats types.String                   `tfsdk:"include_usage_stats"`
 	Name              types.String                   `tfsdk:"name"`
-	Labels            types.Map                      `tfsdk:"labels"`
 	IpBlockId         types.String                   `tfsdk:"ip_block_id"`
 	Prefix            types.String                   `tfsdk:"prefix"`
 	PrefixLength      types.Int64                    `tfsdk:"prefix_length"`
@@ -89,26 +88,19 @@ func (d *VpcPrefixDataSource) Schema(_ context.Context, _ datasource.SchemaReque
 				Required:    false,
 				Optional:    true,
 				Computed:    true,
-				Description: "Search for matches across all VPC Prefixes. Input will be matched against name, status, and labels fields",
+				Description: "Search for matches across all VPC Prefixes. Input will be matched against name and status fields",
 			},
 			"include_usage_stats": schema.StringAttribute{
 				Required:    false,
 				Optional:    true,
 				Computed:    true,
-				Description: "When true, each VPC Prefix with IPv4 includes IPv4 usage statistics using the same structure as IP Block usage. Usage is derived from associated Ethernet interfaces and their IPv4 addresses. IP usage counts two addresses per interface, while prefix usage counts each distinct `/31` containing an assigned IPv4 address.",
+				Description: "When true, each VPC Prefix object includes usage statistics using the same structure as IP Block usage. Prefix and IP usage data is derived by evaluating associated Ethernet interfaces. Each Interface associated with a VPC Prefix consumes a `/31` prefix.",
 			},
 			"name": schema.StringAttribute{
 				Required:    false,
 				Optional:    false,
 				Computed:    true,
 				Description: "Name of the VPC Prefix",
-			},
-			"labels": schema.MapAttribute{
-				ElementType: types.StringType,
-				Required:    false,
-				Optional:    false,
-				Computed:    true,
-				Description: "String key-value pairs describing VPC Prefix labels",
 			},
 			"ip_block_id": schema.StringAttribute{
 				Required:    false,
@@ -126,19 +118,19 @@ func (d *VpcPrefixDataSource) Schema(_ context.Context, _ datasource.SchemaReque
 				Required:    false,
 				Optional:    false,
 				Computed:    true,
-				Description: "Length of the returned prefix. A VPC Prefix reported by a Site may fall outside the bounds for REST create requests.",
+				Description: "Length of the prefix. Valid range is 8 to 31, and max usable value depends on prefix length of parent IP Block.",
 			},
 			"usage_stats": schema.SingleNestedAttribute{
 				Required:    false,
 				Optional:    false,
 				Computed:    true,
-				Description: "Present when query parameter `includeUsageStats=true` and the VPC Prefix has IPv4. This statistic reports IPv4 usage only. IP usage counts two addresses per associated Ethernet interface, while prefix usage counts each distinct `/31` containing an assigned IPv4 address.",
+				Description: "Present when query parameter `includeUsageStats=true`. Prefix and IP usage data is derived by evaluating associated Ethernet interfaces. Each Interface associated with a VPC Prefix consumes a `/31` prefix.",
 				Attributes: map[string]schema.Attribute{
 					"available_i_ps": schema.Int64Attribute{
 						Required:    false,
 						Optional:    false,
 						Computed:    true,
-						Description: "Total number of IP addresses in the block (acquired and unused), capped at 2,147,483,647. An IP Block allocated to one child prefix of the same size reports zero. ",
+						Description: "Total number of IP addresses in the block (acquired and unused)",
 					},
 					"acquired_i_ps": schema.Int64Attribute{
 						Required:    false,
@@ -157,7 +149,7 @@ func (d *VpcPrefixDataSource) Schema(_ context.Context, _ datasource.SchemaReque
 						Required:    false,
 						Optional:    false,
 						Computed:    true,
-						Description: "Number of complete `/30` IPv4 prefixes or `/126` IPv6 prefixes remaining after acquired child prefixes are excluded. Both prefix sizes contain four addresses. The count is capped at 2,147,483,647. The `acquiredIPs` count is not subtracted. ",
+						Description: "Total number of /30 prefixes that can still be acquired from this block (only reduced if prefixes are acquired, not reduced by acquired IPs) ",
 					},
 					"acquired_prefixes": schema.Int64Attribute{
 						Required:    false,
@@ -253,13 +245,6 @@ func (d *VpcPrefixDataSource) Read(ctx context.Context, req datasource.ReadReque
 		data.Id = StringFromAPI(result["id"])
 		diags := resp.Diagnostics
 		data.Name = StringFromAPI(result["name"])
-		if rawMap_labels := StringMapFromAPI(result["labels"]); rawMap_labels != nil {
-			mv, d := types.MapValueFrom(ctx, types.StringType, rawMap_labels)
-			diags.Append(d...)
-			data.Labels = mv
-		} else {
-			data.Labels = types.MapNull(types.StringType)
-		}
 		data.IpBlockId = StringFromAPI(result["ipBlockId"])
 		data.Prefix = StringFromAPI(result["prefix"])
 		data.PrefixLength = Int64FromAPI(result["prefixLength"])
@@ -306,13 +291,6 @@ func (d *VpcPrefixDataSource) Read(ctx context.Context, req datasource.ReadReque
 			data.Id = StringFromAPI(result["id"])
 			diags := resp.Diagnostics
 			data.Name = StringFromAPI(result["name"])
-			if rawMap_labels := StringMapFromAPI(result["labels"]); rawMap_labels != nil {
-				mv, d := types.MapValueFrom(ctx, types.StringType, rawMap_labels)
-				diags.Append(d...)
-				data.Labels = mv
-			} else {
-				data.Labels = types.MapNull(types.StringType)
-			}
 			data.IpBlockId = StringFromAPI(result["ipBlockId"])
 			data.Prefix = StringFromAPI(result["prefix"])
 			data.PrefixLength = Int64FromAPI(result["prefixLength"])
@@ -355,13 +333,6 @@ func (d *VpcPrefixDataSource) Read(ctx context.Context, req datasource.ReadReque
 
 func (d *VpcPrefixDataSource) populateModel(ctx context.Context, data *VpcPrefixDataSourceModel, result map[string]interface{}, diags diag.Diagnostics) {
 	data.Name = StringFromAPI(result["name"])
-	if rawMap_labels := StringMapFromAPI(result["labels"]); rawMap_labels != nil {
-		mv, d := types.MapValueFrom(ctx, types.StringType, rawMap_labels)
-		diags.Append(d...)
-		data.Labels = mv
-	} else {
-		data.Labels = types.MapNull(types.StringType)
-	}
 	data.IpBlockId = StringFromAPI(result["ipBlockId"])
 	data.Prefix = StringFromAPI(result["prefix"])
 	data.PrefixLength = Int64FromAPI(result["prefixLength"])
