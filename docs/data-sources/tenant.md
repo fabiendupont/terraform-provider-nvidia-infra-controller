@@ -27,7 +27,7 @@ output "tenant_name" {
 
 ### Optional
 
-- `site_id` (String) ID of the Site
+- `site_id` (String) ID of the Site where the VPC will be created
 
 ### Read-Only
 

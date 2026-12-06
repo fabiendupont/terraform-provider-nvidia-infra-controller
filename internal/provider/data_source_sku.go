@@ -44,7 +44,7 @@ type SkuDsComponents struct {
 	Chassis           *SkuDsComponentsChassis                `tfsdk:"chassis"`
 	EthernetDevices   []SkuDsComponentsEthernetDevicesItem   `tfsdk:"ethernet_devices"`
 	InfinibandDevices []SkuDsComponentsInfinibandDevicesItem `tfsdk:"infiniband_devices"`
-	Tpm               []SkuDsComponentsTpmItem               `tfsdk:"tpm"`
+	Tpm               types.String                           `tfsdk:"tpm"`
 }
 
 type SkuDsComponentsCpusItem struct {
@@ -95,11 +95,6 @@ type SkuDsComponentsInfinibandDevicesItem struct {
 	Model           types.String `tfsdk:"model"`
 	CountValue      types.Int64  `tfsdk:"count_value"`
 	InactiveDevices types.List   `tfsdk:"inactive_devices"`
-}
-
-type SkuDsComponentsTpmItem struct {
-	Vendor  types.String `tfsdk:"vendor"`
-	Version types.String `tfsdk:"version"`
 }
 
 func (d *SkuDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
@@ -392,27 +387,11 @@ func (d *SkuDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, re
 							},
 						},
 					},
-					"tpm": schema.ListNestedAttribute{
+					"tpm": schema.StringAttribute{
 						Required:    false,
 						Optional:    false,
 						Computed:    true,
-						Description: "TPM components",
-						NestedObject: schema.NestedAttributeObject{
-							Attributes: map[string]schema.Attribute{
-								"vendor": schema.StringAttribute{
-									Required:    false,
-									Optional:    false,
-									Computed:    true,
-									Description: "Vendor of the TPM",
-								},
-								"version": schema.StringAttribute{
-									Required:    false,
-									Optional:    false,
-									Computed:    true,
-									Description: "Version of the TPM",
-								},
-							},
-						},
+						Description: "TPM component, null when the SKU has none",
 					},
 				},
 			},
@@ -480,7 +459,7 @@ func (d *SkuDataSource) Read(ctx context.Context, req datasource.ReadRequest, re
 			// chassis: nested field — expand manually if needed
 			// ethernetDevices: nested field — expand manually if needed
 			// infinibandDevices: nested field — expand manually if needed
-			// tpm: nested field — expand manually if needed
+			obj_components.Tpm = StringFromAPI(rawObj_components["tpm"])
 			_ = rawObj_components
 			data.Components = obj_components
 		} else {
@@ -518,7 +497,7 @@ func (d *SkuDataSource) Read(ctx context.Context, req datasource.ReadRequest, re
 				// chassis: nested field — expand manually if needed
 				// ethernetDevices: nested field — expand manually if needed
 				// infinibandDevices: nested field — expand manually if needed
-				// tpm: nested field — expand manually if needed
+				obj_components.Tpm = StringFromAPI(rawObj_components["tpm"])
 				_ = rawObj_components
 				data.Components = obj_components
 			} else {
@@ -552,7 +531,7 @@ func (d *SkuDataSource) populateModel(ctx context.Context, data *SkuDataSourceMo
 		// chassis: nested field — expand manually if needed
 		// ethernetDevices: nested field — expand manually if needed
 		// infinibandDevices: nested field — expand manually if needed
-		// tpm: nested field — expand manually if needed
+		obj_components.Tpm = StringFromAPI(rawObj_components["tpm"])
 		_ = rawObj_components
 		data.Components = obj_components
 	} else {

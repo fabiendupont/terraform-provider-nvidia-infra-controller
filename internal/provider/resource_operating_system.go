@@ -96,6 +96,8 @@ type OperatingSystemSiteAssociationsItemSiteCapabilities struct {
 	NvLinkPartition           types.Bool `tfsdk:"nv_link_partition"`
 	Flow                      types.Bool `tfsdk:"flow"`
 	ImageBasedOperatingSystem types.Bool `tfsdk:"image_based_operating_system"`
+	VpcSlaac                  types.Bool `tfsdk:"vpc_slaac"`
+	DpsPowerManagement        types.Bool `tfsdk:"dps_power_management"`
 }
 
 type OperatingSystemStatusHistoryItem struct {
@@ -168,7 +170,7 @@ func (r *OperatingSystemResource) Schema(_ context.Context, _ resource.SchemaReq
 				Required:    false,
 				Optional:    true,
 				Computed:    true,
-				Description: "Authentication type for image URL, if needed, e.g., basic/bearer/token; required if imageAuthToken is specified",
+				Description: "Authentication type for image URL, if needed; required if imageAuthToken is specified. An empty string is treated as not specified.",
 			},
 			"image_auth_token": schema.StringAttribute{
 				Required:    false,
@@ -180,7 +182,7 @@ func (r *OperatingSystemResource) Schema(_ context.Context, _ resource.SchemaReq
 				Required:    false,
 				Optional:    true,
 				Computed:    true,
-				Description: "Disk path where the image should be mounted, optional",
+				Description: "Optional whole-disk target that will be overwritten with the image. Accepts `smallest`, `/dev/nvme<controller>n<namespace>`, `/dev/sd<letters>`, `/dev/vd<letters>`, or `/dev/disk/by-id/<identifier>`. `smallest` selects the smallest enumerated whole disk, preferring one with an EFI partition to break a size tie. Partition aliases ending in `-part<digits>` are rejected. When omitted, null, or empty on creation, the Site prefers a disk with an EFI partition, then falls back to the first `/dev/nvme<controller>n<namespace>`, `/dev/sd<letters>`, or `/dev/vd<letters>` whole disk in device-name order.",
 			},
 			"root_fs_id": schema.StringAttribute{
 				Required:    false,
@@ -204,7 +206,7 @@ func (r *OperatingSystemResource) Schema(_ context.Context, _ resource.SchemaReq
 				Required:    false,
 				Optional:    true,
 				Computed:    true,
-				Description: "User data for the Operating System",
+				Description: "User data for the Operating System. Limited to 32768 bytes (32 KiB), measured on the effective value NICo stores rather than the text submitted. Operating System defaults are inherited first, and when phone-home is configured the document is re-serialized with a `phone_home` block added. Re-serialization normalizes indentation and can grow the document, so a request just under the limit may still be rejected.",
 			},
 			"is_cloud_init": schema.BoolAttribute{
 				Required:    false,
@@ -275,13 +277,13 @@ func (r *OperatingSystemResource) Schema(_ context.Context, _ resource.SchemaReq
 							Required:    false,
 							Optional:    false,
 							Computed:    true,
-							Description: "Optional auth type: Basic or Bearer",
+							Description: "Optional auth type: Basic or Bearer. An empty string is treated as no auth type.",
 						},
 						"auth_token": schema.StringAttribute{
 							Required:    false,
 							Optional:    false,
 							Computed:    true,
-							Description: "Optional auth token. Redacted in API responses.",
+							Description: "Optional auth token. Accepted in create/update requests and never returned in API responses.",
 						},
 						"cache_strategy": schema.StringAttribute{
 							Required:    false,
@@ -388,6 +390,18 @@ func (r *OperatingSystemResource) Schema(_ context.Context, _ resource.SchemaReq
 											Optional:    false,
 											Computed:    true,
 											Description: "Whether the Site supports image-based operating system provisioning",
+										},
+										"vpc_slaac": schema.BoolAttribute{
+											Required:    false,
+											Optional:    false,
+											Computed:    true,
+											Description: "Whether the latest successfully stored Site configuration inventory reports that Core supports VPCs with SLAAC enabled. False also represents a missing Site configuration or an inventory report that omits the capability. This value is managed by Site configuration inventory and cannot be updated through the Site API.",
+										},
+										"dps_power_management": schema.BoolAttribute{
+											Required:    false,
+											Optional:    false,
+											Computed:    true,
+											Description: "Whether this Site accepts non-empty power resource groups and power profiles for DPS power management. When false, omission and explicit clearing remain allowed.",
 										},
 									},
 								},

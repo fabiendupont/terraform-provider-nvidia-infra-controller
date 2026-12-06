@@ -61,7 +61,7 @@ func (d *TenantDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 				Required:    false,
 				Optional:    true,
 				Computed:    true,
-				Description: "ID of the Site",
+				Description: "ID of the Site where the VPC will be created",
 			},
 			"id": schema.StringAttribute{Computed: true, Description: "The resource ID."},
 			"org": schema.StringAttribute{

@@ -32,8 +32,8 @@ resource "nico_operating_system" "example" {
 - `deactivation_note` (String) Optional deactivation note if OS is inactive
 - `description` (String) Optional description of the Operating System
 - `image_auth_token` (String) Auth token to retrieve the image from image URL, required if imageAuthType is specified
-- `image_auth_type` (String) Authentication type for image URL, if needed, e.g., basic/bearer/token; required if imageAuthToken is specified
-- `image_disk` (String) Disk path where the image should be mounted, optional
+- `image_auth_type` (String) Authentication type for image URL, if needed; required if imageAuthToken is specified. An empty string is treated as not specified.
+- `image_disk` (String) Optional whole-disk target that will be overwritten with the image. Accepts `smallest`, `/dev/nvme<controller>n<namespace>`, `/dev/sd<letters>`, `/dev/vd<letters>`, or `/dev/disk/by-id/<identifier>`. `smallest` selects the smallest enumerated whole disk, preferring one with an EFI partition to break a size tie. Partition aliases ending in `-part<digits>` are rejected. When omitted, null, or empty on creation, the Site prefers a disk with an EFI partition, then falls back to the first `/dev/nvme<controller>n<namespace>`, `/dev/sd<letters>`, or `/dev/vd<letters>` whole disk in device-name order.
 - `image_sha` (String) SHA hash of the image file, required for image-based OS
 - `image_url` (String) Original URL from which the Operating System image can be retrieved; required for image-based OS. Cannot be specified if ipxeScript is specified
 - `infrastructure_provider_id` (String) Deprecated: Infrastructure Provider is now inferred from org membership.
@@ -49,7 +49,7 @@ resource "nico_operating_system" "example" {
 - `root_fs_label` (String) Root filesystem label; this or `rootFsId` is required for image-based OS
 - `site_ids` (List of String) Target Site for the Operating System. For image-based and Templated iPXE Operating Systems exactly one Site is required, even though this field is an array. The list is fixed at creation and cannot be changed on update. Not applicable to raw iPXE OS.
 - `tenant_id` (String) Deprecated: Tenant is now inferred from org membership.
-- `user_data` (String) User data for the Operating System
+- `user_data` (String) User data for the Operating System. Limited to 32768 bytes (32 KiB), measured on the effective value NICo stores rather than the text submitted. Operating System defaults are inherited first, and when phone-home is configured the document is re-serialized with a `phone_home` block added. Re-serialization normalizes indentation and can grow the document, so a request just under the limit may still be rejected.
 
 ### Read-Only
 
@@ -66,8 +66,8 @@ resource "nico_operating_system" "example" {
 
 Read-Only:
 
-- `auth_token` (String) Optional auth token. Redacted in API responses.
-- `auth_type` (String) Optional auth type: Basic or Bearer
+- `auth_token` (String) Optional auth token. Accepted in create/update requests and never returned in API responses.
+- `auth_type` (String) Optional auth type: Basic or Bearer. An empty string is treated as no auth type.
 - `cache_strategy` (String) How to handle caching for this artifact
 - `name` (String) Artifact name
 - `sha` (String) Optional SHA256 checksum
@@ -112,11 +112,13 @@ Read-Only:
 
 Read-Only:
 
+- `dps_power_management` (Boolean) Whether this Site accepts non-empty power resource groups and power profiles for DPS power management. When false, omission and explicit clearing remain allowed.
 - `flow` (Boolean) Whether the Site supports Flow-based operations
 - `image_based_operating_system` (Boolean) Whether the Site supports image-based operating system provisioning
 - `native_networking` (Boolean) Whether the Site supports native networking
 - `network_security_group` (Boolean) Whether the Site supports Network Security Groups
 - `nv_link_partition` (Boolean) Whether the Site supports NVLink partitioning
+- `vpc_slaac` (Boolean) Whether the latest successfully stored Site configuration inventory reports that Core supports VPCs with SLAAC enabled. False also represents a missing Site configuration or an inventory report that omits the capability. This value is managed by Site configuration inventory and cannot be updated through the Site API.
 
 
 

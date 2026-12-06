@@ -38,10 +38,10 @@ output "tenant_account_name" {
 - `created` (String) Date/time when the Tenant Account was created
 - `deprecations` (Attributes List) Deprecations active for this resource. Returned only if there are active deprecations. (see [below for nested schema](#nestedatt--deprecations))
 - `infrastructure_provider_org` (String) Organization name of the Infrastructure Provider
-- `site_capabilities` (Attributes List) Provider-scoped TargetedInstanceCreation settings for this Tenant Account. Replaces the deprecated tenant-level capabilities.targetedInstanceCreation attribute.  When present on a Tenant Account response, the array always includes one entry with omitted `siteIds` derived from TenantAccount.config, followed by zero or more entries with `siteIds` for per-site overrides that differ from the account default. (see [below for nested schema](#nestedatt--site_capabilities))
+- `site_capabilities` (Attributes List) Provider-scoped `targetedInstanceCreation` and `crossTenantInterfaceCreation` settings for this Tenant Account. `targetedInstanceCreation` replaces the deprecated tenant-level `capabilities.targetedInstanceCreation` attribute.  The response always begins with one account-default entry whose `siteIds` is empty. Each following entry contains sorted Site IDs whose effective value differs from the account default. A non-null Tenant Site override takes precedence over the account default; a missing override inherits that default. (see [below for nested schema](#nestedatt--site_capabilities))
 - `status` (String) Status of the Tenant Account
 - `status_history` (Attributes List) Chronological status history for the Tenant Account (see [below for nested schema](#nestedatt--status_history))
-- `tenant_contact` (Attributes) Contact user for the Tenant (see [below for nested schema](#nestedatt--tenant_contact))
+- `tenant_contact` (String) Contact user for the Tenant.
 - `tenant_org` (String) Org of the Tenant
 - `updated` (String) Date/time when the Tenant Account was last updated
 
@@ -63,7 +63,8 @@ Read-Only:
 
 Read-Only:
 
-- `site_ids` (List of String) Sites to configure. An omitted or empty array identifies the Tenant Account default entry. Each value must be a valid Site UUID, may appear only once across all siteCapabilities entries in the same request, must be associated with the Tenant, and must be owned by the Tenant Account's Infrastructure Provider; otherwise the server rejects the request with 400.
+- `cross_tenant_interface_creation` (Boolean) Whether cross-Tenant Interface creation is enabled for the Tenant Account default or listed Sites. When true, non-primary Instance Interfaces may select another Tenant's VPC or VPC Prefix on that Site.
+- `site_ids` (List of String) Empty for the account-default entry; otherwise the sorted Sites whose effective capability values match this entry.
 - `targeted_instance_creation` (Boolean) Whether TargetedInstanceCreation is enabled for the Tenant Account default or listed Sites. When true, Tenant Admins with a Ready Tenant Account on the Site's Infrastructure Provider may create Instances by Machine ID and perform related privileged actions on that Site.
 
 
@@ -76,16 +77,3 @@ Read-Only:
 - `message` (String) Description of the state and cause/remedy in case of error
 - `status` (String) State of the associated entity at a particular time
 - `updated` (String) Date/time when the associated entity was last observed with this status
-
-
-<a id="nestedatt--tenant_contact"></a>
-### Nested Schema for `tenant_contact`
-
-Read-Only:
-
-- `created` (String) The date that the user was created.
-- `email` (String) Email used by the user to register with NGC
-- `first_name` (String) First name of the user
-- `id` (String) Unique identifier for the given user.
-- `last_name` (String) Surname of the user
-- `updated` (String) Date/time when the user was last updated in NICo

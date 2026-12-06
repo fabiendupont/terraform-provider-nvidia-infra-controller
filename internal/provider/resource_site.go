@@ -49,7 +49,7 @@ type SiteResourceModel struct {
 	StatusHistory                 []SiteStatusHistoryItem `tfsdk:"status_history"`
 	Created                       types.String            `tfsdk:"created"`
 	Updated                       types.String            `tfsdk:"updated"`
-	MachineStats                  *SiteMachineStats       `tfsdk:"machine_stats"`
+	MachineStats                  types.String            `tfsdk:"machine_stats"`
 	GpuStats                      []SiteGpuStatsItem      `tfsdk:"gpu_stats"`
 	SiteId                        types.String            `tfsdk:"site_id"`
 }
@@ -68,8 +68,8 @@ type SiteCapabilities struct {
 	NativeNetworking          types.Bool `tfsdk:"native_networking"`
 	NetworkSecurityGroup      types.Bool `tfsdk:"network_security_group"`
 	NvLinkPartition           types.Bool `tfsdk:"nv_link_partition"`
-	Flow                      types.Bool `tfsdk:"flow"`
 	ImageBasedOperatingSystem types.Bool `tfsdk:"image_based_operating_system"`
+	DpsPowerManagement        types.Bool `tfsdk:"dps_power_management"`
 }
 
 type SiteStatusHistoryItem struct {
@@ -77,87 +77,6 @@ type SiteStatusHistoryItem struct {
 	Message types.String `tfsdk:"message"`
 	Created types.String `tfsdk:"created"`
 	Updated types.String `tfsdk:"updated"`
-}
-
-type SiteMachineStats struct {
-	Total                  types.Int64                             `tfsdk:"total"`
-	TotalByStatus          *SiteMachineStatsTotalByStatus          `tfsdk:"total_by_status"`
-	TotalByHealth          *SiteMachineStatsTotalByHealth          `tfsdk:"total_by_health"`
-	TotalByStatusAndHealth *SiteMachineStatsTotalByStatusAndHealth `tfsdk:"total_by_status_and_health"`
-	TotalByAllocation      *SiteMachineStatsTotalByAllocation      `tfsdk:"total_by_allocation"`
-}
-
-type SiteMachineStatsTotalByStatus struct {
-	Decommissioned types.Int64 `tfsdk:"decommissioned"`
-	Error          types.Int64 `tfsdk:"error"`
-	Initializing   types.Int64 `tfsdk:"initializing"`
-	InUse          types.Int64 `tfsdk:"in_use"`
-	Maintenance    types.Int64 `tfsdk:"maintenance"`
-	Ready          types.Int64 `tfsdk:"ready"`
-	Reset          types.Int64 `tfsdk:"reset"`
-	Unknown        types.Int64 `tfsdk:"unknown"`
-}
-
-type SiteMachineStatsTotalByHealth struct {
-	Healthy   types.Int64 `tfsdk:"healthy"`
-	Unhealthy types.Int64 `tfsdk:"unhealthy"`
-}
-
-type SiteMachineStatsTotalByStatusAndHealth struct {
-	Decommissioned *SiteMachineStatsTotalByStatusAndHealthDecommissioned `tfsdk:"decommissioned"`
-	Error          *SiteMachineStatsTotalByStatusAndHealthError          `tfsdk:"error"`
-	Initializing   *SiteMachineStatsTotalByStatusAndHealthInitializing   `tfsdk:"initializing"`
-	InUse          *SiteMachineStatsTotalByStatusAndHealthInUse          `tfsdk:"in_use"`
-	Maintenance    *SiteMachineStatsTotalByStatusAndHealthMaintenance    `tfsdk:"maintenance"`
-	Ready          *SiteMachineStatsTotalByStatusAndHealthReady          `tfsdk:"ready"`
-	Reset          *SiteMachineStatsTotalByStatusAndHealthReset          `tfsdk:"reset"`
-	Unknown        *SiteMachineStatsTotalByStatusAndHealthUnknown        `tfsdk:"unknown"`
-}
-
-type SiteMachineStatsTotalByStatusAndHealthDecommissioned struct {
-	Healthy   types.Int64 `tfsdk:"healthy"`
-	Unhealthy types.Int64 `tfsdk:"unhealthy"`
-}
-
-type SiteMachineStatsTotalByStatusAndHealthError struct {
-	Healthy   types.Int64 `tfsdk:"healthy"`
-	Unhealthy types.Int64 `tfsdk:"unhealthy"`
-}
-
-type SiteMachineStatsTotalByStatusAndHealthInitializing struct {
-	Healthy   types.Int64 `tfsdk:"healthy"`
-	Unhealthy types.Int64 `tfsdk:"unhealthy"`
-}
-
-type SiteMachineStatsTotalByStatusAndHealthInUse struct {
-	Healthy   types.Int64 `tfsdk:"healthy"`
-	Unhealthy types.Int64 `tfsdk:"unhealthy"`
-}
-
-type SiteMachineStatsTotalByStatusAndHealthMaintenance struct {
-	Healthy   types.Int64 `tfsdk:"healthy"`
-	Unhealthy types.Int64 `tfsdk:"unhealthy"`
-}
-
-type SiteMachineStatsTotalByStatusAndHealthReady struct {
-	Healthy   types.Int64 `tfsdk:"healthy"`
-	Unhealthy types.Int64 `tfsdk:"unhealthy"`
-}
-
-type SiteMachineStatsTotalByStatusAndHealthReset struct {
-	Healthy   types.Int64 `tfsdk:"healthy"`
-	Unhealthy types.Int64 `tfsdk:"unhealthy"`
-}
-
-type SiteMachineStatsTotalByStatusAndHealthUnknown struct {
-	Healthy   types.Int64 `tfsdk:"healthy"`
-	Unhealthy types.Int64 `tfsdk:"unhealthy"`
-}
-
-type SiteMachineStatsTotalByAllocation struct {
-	AllocatedInUse    types.Int64 `tfsdk:"allocated_in_use"`
-	AllocatedNotInUse types.Int64 `tfsdk:"allocated_not_in_use"`
-	Unallocated       types.Int64 `tfsdk:"unallocated"`
 }
 
 type SiteGpuStatsItem struct {
@@ -288,17 +207,17 @@ func (r *SiteResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 						Computed:    true,
 						Description: "Enable or disable NVLink partition support for the Site",
 					},
-					"flow": schema.BoolAttribute{
-						Required:    false,
-						Optional:    false,
-						Computed:    true,
-						Description: "Enable or disable NICo Flow for the Site",
-					},
 					"image_based_operating_system": schema.BoolAttribute{
 						Required:    false,
 						Optional:    false,
 						Computed:    true,
 						Description: "Enable or disable image-based operating system support for the Site",
+					},
+					"dps_power_management": schema.BoolAttribute{
+						Required:    false,
+						Optional:    false,
+						Computed:    true,
+						Description: "Enable or disable DPS power management for the Site. Omission or `null` preserves the current value. Only Providers can update this field.",
 					},
 				},
 			},
@@ -396,295 +315,17 @@ func (r *SiteResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 				Computed:    true,
 				Description: "Date/time when the Site was last updated",
 			},
-			"machine_stats": schema.SingleNestedAttribute{
+			"machine_stats": schema.StringAttribute{
 				Required:    false,
 				Optional:    false,
 				Computed:    true,
-				Description: "Machine counts by status for the Site",
-				Attributes: map[string]schema.Attribute{
-					"total": schema.Int64Attribute{
-						Required:    false,
-						Optional:    false,
-						Computed:    true,
-						Description: "Total number of Machines at the Site",
-					},
-					"total_by_status": schema.SingleNestedAttribute{
-						Required:    false,
-						Optional:    false,
-						Computed:    true,
-						Description: "Machine counts grouped by Machine status",
-						Attributes: map[string]schema.Attribute{
-							"decommissioned": schema.Int64Attribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Number of Machines in Decommissioned status",
-							},
-							"error": schema.Int64Attribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Number of Machines in Error status",
-							},
-							"initializing": schema.Int64Attribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Number of Machines in Initializing status",
-							},
-							"in_use": schema.Int64Attribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Number of Machines in InUse status",
-							},
-							"maintenance": schema.Int64Attribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Number of Machines in Maintenance status",
-							},
-							"ready": schema.Int64Attribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Number of Machines in Ready status",
-							},
-							"reset": schema.Int64Attribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Number of Machines in Reset status",
-							},
-							"unknown": schema.Int64Attribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Number of Machines in Unknown status",
-							},
-						},
-					},
-					"total_by_health": schema.SingleNestedAttribute{
-						Required:    false,
-						Optional:    false,
-						Computed:    true,
-						Description: "Machine counts grouped by health state",
-						Attributes: map[string]schema.Attribute{
-							"healthy": schema.Int64Attribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Number of healthy Machines",
-							},
-							"unhealthy": schema.Int64Attribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Number of unhealthy Machines",
-							},
-						},
-					},
-					"total_by_status_and_health": schema.SingleNestedAttribute{
-						Required:    false,
-						Optional:    false,
-						Computed:    true,
-						Description: "Machine health counts grouped by Machine status",
-						Attributes: map[string]schema.Attribute{
-							"decommissioned": schema.SingleNestedAttribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Health breakdown for Machines in Decommissioned status",
-								Attributes: map[string]schema.Attribute{
-									"healthy": schema.Int64Attribute{
-										Required:    false,
-										Optional:    false,
-										Computed:    true,
-										Description: "Number of healthy Machines",
-									},
-									"unhealthy": schema.Int64Attribute{
-										Required:    false,
-										Optional:    false,
-										Computed:    true,
-										Description: "Number of unhealthy Machines",
-									},
-								},
-							},
-							"error": schema.SingleNestedAttribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Health breakdown for Machines in Error status",
-								Attributes: map[string]schema.Attribute{
-									"healthy": schema.Int64Attribute{
-										Required:    false,
-										Optional:    false,
-										Computed:    true,
-										Description: "Number of healthy Machines",
-									},
-									"unhealthy": schema.Int64Attribute{
-										Required:    false,
-										Optional:    false,
-										Computed:    true,
-										Description: "Number of unhealthy Machines",
-									},
-								},
-							},
-							"initializing": schema.SingleNestedAttribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Health breakdown for Machines in Initializing status",
-								Attributes: map[string]schema.Attribute{
-									"healthy": schema.Int64Attribute{
-										Required:    false,
-										Optional:    false,
-										Computed:    true,
-										Description: "Number of healthy Machines",
-									},
-									"unhealthy": schema.Int64Attribute{
-										Required:    false,
-										Optional:    false,
-										Computed:    true,
-										Description: "Number of unhealthy Machines",
-									},
-								},
-							},
-							"in_use": schema.SingleNestedAttribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Health breakdown for Machines in InUse status",
-								Attributes: map[string]schema.Attribute{
-									"healthy": schema.Int64Attribute{
-										Required:    false,
-										Optional:    false,
-										Computed:    true,
-										Description: "Number of healthy Machines",
-									},
-									"unhealthy": schema.Int64Attribute{
-										Required:    false,
-										Optional:    false,
-										Computed:    true,
-										Description: "Number of unhealthy Machines",
-									},
-								},
-							},
-							"maintenance": schema.SingleNestedAttribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Health breakdown for Machines in Maintenance status",
-								Attributes: map[string]schema.Attribute{
-									"healthy": schema.Int64Attribute{
-										Required:    false,
-										Optional:    false,
-										Computed:    true,
-										Description: "Number of healthy Machines",
-									},
-									"unhealthy": schema.Int64Attribute{
-										Required:    false,
-										Optional:    false,
-										Computed:    true,
-										Description: "Number of unhealthy Machines",
-									},
-								},
-							},
-							"ready": schema.SingleNestedAttribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Health breakdown for Machines in Ready status",
-								Attributes: map[string]schema.Attribute{
-									"healthy": schema.Int64Attribute{
-										Required:    false,
-										Optional:    false,
-										Computed:    true,
-										Description: "Number of healthy Machines",
-									},
-									"unhealthy": schema.Int64Attribute{
-										Required:    false,
-										Optional:    false,
-										Computed:    true,
-										Description: "Number of unhealthy Machines",
-									},
-								},
-							},
-							"reset": schema.SingleNestedAttribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Health breakdown for Machines in Reset status",
-								Attributes: map[string]schema.Attribute{
-									"healthy": schema.Int64Attribute{
-										Required:    false,
-										Optional:    false,
-										Computed:    true,
-										Description: "Number of healthy Machines",
-									},
-									"unhealthy": schema.Int64Attribute{
-										Required:    false,
-										Optional:    false,
-										Computed:    true,
-										Description: "Number of unhealthy Machines",
-									},
-								},
-							},
-							"unknown": schema.SingleNestedAttribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Health breakdown for Machines in Unknown status",
-								Attributes: map[string]schema.Attribute{
-									"healthy": schema.Int64Attribute{
-										Required:    false,
-										Optional:    false,
-										Computed:    true,
-										Description: "Number of healthy Machines",
-									},
-									"unhealthy": schema.Int64Attribute{
-										Required:    false,
-										Optional:    false,
-										Computed:    true,
-										Description: "Number of unhealthy Machines",
-									},
-								},
-							},
-						},
-					},
-					"total_by_allocation": schema.SingleNestedAttribute{
-						Required:    false,
-						Optional:    false,
-						Computed:    true,
-						Description: "Machine counts grouped by allocation and usage state",
-						Attributes: map[string]schema.Attribute{
-							"allocated_in_use": schema.Int64Attribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Number of allocated Machines currently in use",
-							},
-							"allocated_not_in_use": schema.Int64Attribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Number of allocated Machines not currently in use",
-							},
-							"unallocated": schema.Int64Attribute{
-								Required:    false,
-								Optional:    false,
-								Computed:    true,
-								Description: "Number of Machines not currently allocated",
-							},
-						},
-					},
-				},
+				Description: "Machine counts by status for the Site. Populated on Site list requests when includeMachineStats is true; null otherwise. Sites with no Machines or Allocations return zeroed statistics when requested",
 			},
 			"gpu_stats": schema.ListNestedAttribute{
 				Required:    false,
 				Optional:    false,
 				Computed:    true,
-				Description: "GPU counts grouped by GPU type for the Site. Populated when includeGpuStats is set",
+				Description: "GPU counts grouped by GPU type for the Site. Populated on Site list requests when includeGpuStats is true; null otherwise. Sites without GPUs return an empty array when requested",
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"name": schema.StringAttribute{
@@ -811,8 +452,8 @@ func (r *SiteResource) Create(ctx context.Context, req resource.CreateRequest, r
 		obj_capabilities.NativeNetworking = BoolFromAPI(rawObj_capabilities["nativeNetworking"])
 		obj_capabilities.NetworkSecurityGroup = BoolFromAPI(rawObj_capabilities["networkSecurityGroup"])
 		obj_capabilities.NvLinkPartition = BoolFromAPI(rawObj_capabilities["nvLinkPartition"])
-		obj_capabilities.Flow = BoolFromAPI(rawObj_capabilities["flow"])
 		obj_capabilities.ImageBasedOperatingSystem = BoolFromAPI(rawObj_capabilities["imageBasedOperatingSystem"])
+		obj_capabilities.DpsPowerManagement = BoolFromAPI(rawObj_capabilities["dpsPowerManagement"])
 		_ = rawObj_capabilities
 		data.Capabilities = obj_capabilities
 	} else {
@@ -844,18 +485,7 @@ func (r *SiteResource) Create(ctx context.Context, req resource.CreateRequest, r
 	}
 	data.Created = StringFromAPI(result["created"])
 	data.Updated = StringFromAPI(result["updated"])
-	if rawObj_machine_stats, ok := result["machineStats"].(map[string]interface{}); ok {
-		obj_machine_stats := &SiteMachineStats{}
-		obj_machine_stats.Total = Int64FromAPI(rawObj_machine_stats["total"])
-		// totalByStatus: nested field — expand manually if needed
-		// totalByHealth: nested field — expand manually if needed
-		// totalByStatusAndHealth: nested field — expand manually if needed
-		// totalByAllocation: nested field — expand manually if needed
-		_ = rawObj_machine_stats
-		data.MachineStats = obj_machine_stats
-	} else {
-		data.MachineStats = nil
-	}
+	data.MachineStats = StringFromAPI(result["machineStats"])
 	if rawItems_gpu_stats, ok := result["gpuStats"].([]interface{}); ok && rawItems_gpu_stats != nil {
 		items_gpu_stats := make([]SiteGpuStatsItem, len(rawItems_gpu_stats))
 		for i_gpu_stats, raw_gpu_stats := range rawItems_gpu_stats {
@@ -927,8 +557,8 @@ func (r *SiteResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 		obj_capabilities.NativeNetworking = BoolFromAPI(rawObj_capabilities["nativeNetworking"])
 		obj_capabilities.NetworkSecurityGroup = BoolFromAPI(rawObj_capabilities["networkSecurityGroup"])
 		obj_capabilities.NvLinkPartition = BoolFromAPI(rawObj_capabilities["nvLinkPartition"])
-		obj_capabilities.Flow = BoolFromAPI(rawObj_capabilities["flow"])
 		obj_capabilities.ImageBasedOperatingSystem = BoolFromAPI(rawObj_capabilities["imageBasedOperatingSystem"])
+		obj_capabilities.DpsPowerManagement = BoolFromAPI(rawObj_capabilities["dpsPowerManagement"])
 		_ = rawObj_capabilities
 		data.Capabilities = obj_capabilities
 	} else {
@@ -960,18 +590,7 @@ func (r *SiteResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 	}
 	data.Created = StringFromAPI(result["created"])
 	data.Updated = StringFromAPI(result["updated"])
-	if rawObj_machine_stats, ok := result["machineStats"].(map[string]interface{}); ok {
-		obj_machine_stats := &SiteMachineStats{}
-		obj_machine_stats.Total = Int64FromAPI(rawObj_machine_stats["total"])
-		// totalByStatus: nested field — expand manually if needed
-		// totalByHealth: nested field — expand manually if needed
-		// totalByStatusAndHealth: nested field — expand manually if needed
-		// totalByAllocation: nested field — expand manually if needed
-		_ = rawObj_machine_stats
-		data.MachineStats = obj_machine_stats
-	} else {
-		data.MachineStats = nil
-	}
+	data.MachineStats = StringFromAPI(result["machineStats"])
 	if rawItems_gpu_stats, ok := result["gpuStats"].([]interface{}); ok && rawItems_gpu_stats != nil {
 		items_gpu_stats := make([]SiteGpuStatsItem, len(rawItems_gpu_stats))
 		for i_gpu_stats, raw_gpu_stats := range rawItems_gpu_stats {
@@ -1055,11 +674,11 @@ func (r *SiteResource) Update(ctx context.Context, req resource.UpdateRequest, r
 		if !data.Capabilities.NvLinkPartition.IsNull() {
 			m_capabilities["nvLinkPartition"] = data.Capabilities.NvLinkPartition.ValueBool()
 		}
-		if !data.Capabilities.Flow.IsNull() {
-			m_capabilities["flow"] = data.Capabilities.Flow.ValueBool()
-		}
 		if !data.Capabilities.ImageBasedOperatingSystem.IsNull() {
 			m_capabilities["imageBasedOperatingSystem"] = data.Capabilities.ImageBasedOperatingSystem.ValueBool()
+		}
+		if !data.Capabilities.DpsPowerManagement.IsNull() {
+			m_capabilities["dpsPowerManagement"] = data.Capabilities.DpsPowerManagement.ValueBool()
 		}
 		body["capabilities"] = m_capabilities
 	}
@@ -1104,8 +723,8 @@ func (r *SiteResource) Update(ctx context.Context, req resource.UpdateRequest, r
 		obj_capabilities.NativeNetworking = BoolFromAPI(rawObj_capabilities["nativeNetworking"])
 		obj_capabilities.NetworkSecurityGroup = BoolFromAPI(rawObj_capabilities["networkSecurityGroup"])
 		obj_capabilities.NvLinkPartition = BoolFromAPI(rawObj_capabilities["nvLinkPartition"])
-		obj_capabilities.Flow = BoolFromAPI(rawObj_capabilities["flow"])
 		obj_capabilities.ImageBasedOperatingSystem = BoolFromAPI(rawObj_capabilities["imageBasedOperatingSystem"])
+		obj_capabilities.DpsPowerManagement = BoolFromAPI(rawObj_capabilities["dpsPowerManagement"])
 		_ = rawObj_capabilities
 		data.Capabilities = obj_capabilities
 	} else {
@@ -1137,18 +756,7 @@ func (r *SiteResource) Update(ctx context.Context, req resource.UpdateRequest, r
 	}
 	data.Created = StringFromAPI(result["created"])
 	data.Updated = StringFromAPI(result["updated"])
-	if rawObj_machine_stats, ok := result["machineStats"].(map[string]interface{}); ok {
-		obj_machine_stats := &SiteMachineStats{}
-		obj_machine_stats.Total = Int64FromAPI(rawObj_machine_stats["total"])
-		// totalByStatus: nested field — expand manually if needed
-		// totalByHealth: nested field — expand manually if needed
-		// totalByStatusAndHealth: nested field — expand manually if needed
-		// totalByAllocation: nested field — expand manually if needed
-		_ = rawObj_machine_stats
-		data.MachineStats = obj_machine_stats
-	} else {
-		data.MachineStats = nil
-	}
+	data.MachineStats = StringFromAPI(result["machineStats"])
 	if rawItems_gpu_stats, ok := result["gpuStats"].([]interface{}); ok && rawItems_gpu_stats != nil {
 		items_gpu_stats := make([]SiteGpuStatsItem, len(rawItems_gpu_stats))
 		for i_gpu_stats, raw_gpu_stats := range rawItems_gpu_stats {
@@ -1215,8 +823,8 @@ func (r *SiteResource) populateModel(ctx context.Context, data *SiteResourceMode
 		obj_capabilities.NativeNetworking = BoolFromAPI(rawObj_capabilities["nativeNetworking"])
 		obj_capabilities.NetworkSecurityGroup = BoolFromAPI(rawObj_capabilities["networkSecurityGroup"])
 		obj_capabilities.NvLinkPartition = BoolFromAPI(rawObj_capabilities["nvLinkPartition"])
-		obj_capabilities.Flow = BoolFromAPI(rawObj_capabilities["flow"])
 		obj_capabilities.ImageBasedOperatingSystem = BoolFromAPI(rawObj_capabilities["imageBasedOperatingSystem"])
+		obj_capabilities.DpsPowerManagement = BoolFromAPI(rawObj_capabilities["dpsPowerManagement"])
 		_ = rawObj_capabilities
 		data.Capabilities = obj_capabilities
 	} else {
@@ -1248,18 +856,7 @@ func (r *SiteResource) populateModel(ctx context.Context, data *SiteResourceMode
 	}
 	data.Created = StringFromAPI(result["created"])
 	data.Updated = StringFromAPI(result["updated"])
-	if rawObj_machine_stats, ok := result["machineStats"].(map[string]interface{}); ok {
-		obj_machine_stats := &SiteMachineStats{}
-		obj_machine_stats.Total = Int64FromAPI(rawObj_machine_stats["total"])
-		// totalByStatus: nested field — expand manually if needed
-		// totalByHealth: nested field — expand manually if needed
-		// totalByStatusAndHealth: nested field — expand manually if needed
-		// totalByAllocation: nested field — expand manually if needed
-		_ = rawObj_machine_stats
-		data.MachineStats = obj_machine_stats
-	} else {
-		data.MachineStats = nil
-	}
+	data.MachineStats = StringFromAPI(result["machineStats"])
 	if rawItems_gpu_stats, ok := result["gpuStats"].([]interface{}); ok && rawItems_gpu_stats != nil {
 		items_gpu_stats := make([]SiteGpuStatsItem, len(rawItems_gpu_stats))
 		for i_gpu_stats, raw_gpu_stats := range rawItems_gpu_stats {

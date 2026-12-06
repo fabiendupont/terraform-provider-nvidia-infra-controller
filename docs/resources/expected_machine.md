@@ -28,23 +28,25 @@ resource "nico_expected_machine" "example" {
 
 ### Optional
 
-- `bmc_ip_address` (String) Optional BMC IP address (IPv4 or IPv6). A non-empty address sets the value and pre-allocates a reserved IP for the BMC. An empty string clears the value. Omission or null preserves the current value.
+- `bmc_ip_address` (String) Optional BMC IP address (IPv4 or IPv6). A non-empty address sets the value and pre-allocates a reserved IP for the BMC. It must not be unspecified, multicast, or IPv4 limited broadcast. An empty string clears the value. Omission or null preserves the current value.
 - `bmc_mac_address` (String) The Expected Machine's BMC MAC address is immutable after creation. Omit this field, or provide another case/separator spelling of the current MAC as a compatibility no-op.
 - `chassis_serial_number` (String) Serial number of the Expected Machine's chassis
-- `default_bmc_password` (String) Password for accessing the Expected Machine's BMC
-- `default_bmc_username` (String) Username for accessing the Expected Machine's BMC
+- `default_bmc_password` (String) Password for accessing the Expected Machine's BMC. Omission or null preserves the value. A non-empty value can be supplied without defaultBmcUsername.
+- `default_bmc_username` (String) Username for accessing the Expected Machine's BMC. Omission or null preserves the value. A non-empty value can be supplied without defaultBmcPassword.
 - `description` (String) Description of this component
 - `expected_machine_id` (String) Path parameter: expected_machine_id.
 - `fallback_dpu_serial_numbers` (List of String) Serial numbers of the Expected Machine's fallback DPUs (Data Processing Units)
 - `host_id` (Number) Host ID within the tray
 - `host_lifecycle_profile` (Attributes) Optional per-host lifecycle profile (see [below for nested schema](#nestedatt--host_lifecycle_profile))
-- `is_dpf_enabled` (Boolean) When true, this host is eligible for DPF-based provisioning.
+- `interfaces` (Attributes List) Complete expected host NIC list. Omission or null preserves the current list; an explicit empty list clears it. (see [below for nested schema](#nestedatt--interfaces))
+- `is_dpf_enabled` (Boolean) When true, this host is eligible for DPF-based provisioning. Optional. Omission or null leaves the existing setting unchanged. An explicit true or false value updates the setting.
 - `labels` (Map of String) User-defined key-value pairs for organizing and categorizing Expected Machines
 - `manufacturer` (String) Manufacturer of this component
 - `model` (String) Model of this component
 - `name` (String) Display name for this component
 - `rack_id` (String) Optional rack identifier for this component
-- `sku_id` (String) Optional ID of the SKU to associate with this Expected Machine
+- `server_name` (String) Optional server name advertised to connected switches in LLDP responses and used for cable validation. An empty string clears the current value. Omission or null preserves it.
+- `sku_id` (String) Optional ID of an existing SKU at this Expected Machine's Site. Omission or null preserves the current SKU association in single and batch PATCH requests. REST rejects an empty string with HTTP 400. PATCH cannot remove the SKU association.
 - `slot_id` (Number) Slot ID within the rack
 - `tray_idx` (Number) Tray index within the rack
 
@@ -55,7 +57,7 @@ resource "nico_expected_machine" "example" {
 - `machine` (Attributes) Machine information for this Expected Machine (populated when includeRelation=Machine is specified) (see [below for nested schema](#nestedatt--machine))
 - `machine_id` (String) Optional ID of the Machine associated with this Expected Machine
 - `site_id` (String) ID of the site the Expected Machine belongs to
-- `sku` (Attributes) SKU information for this Expected Machine (populated when includeRelation=Sku is specified) (see [below for nested schema](#nestedatt--sku))
+- `sku` (Attributes) SKU information included when `includeRelation=Sku` is specified and the associated SKU belongs to this Expected Machine's Site. For an association to another Site's SKU, REST omits `sku` and returns the stored `skuId`. (see [below for nested schema](#nestedatt--sku))
 - `updated` (String) ISO 8601 datetime when the Expected Machine was last updated
 
 <a id="nestedatt--host_lifecycle_profile"></a>
@@ -64,6 +66,23 @@ resource "nico_expected_machine" "example" {
 Read-Only:
 
 - `disable_lockdown` (Boolean) When true, the server is not locked down during host lifecycle management. When omitted, the existing value is preserved.
+
+
+<a id="nestedatt--interfaces"></a>
+### Nested Schema for `interfaces`
+
+Read-Only:
+
+- `fixed_gateway` (String) Optional IPv4 or IPv6 gateway. Omission, null, or an empty string clears it when replacing the declaration.
+- `fixed_ip` (String) Optional fixed IPv4 or IPv6 address for the interface. It must not be unspecified, multicast, or IPv4 limited broadcast. REST preserves repeated MAC declarations without enforcing uniqueness by MAC and address family; Core applies allocation validation.
+- `fixed_mask` (String) Optional legacy mask string, forwarded unchanged. Omission or null clears it when replacing the declaration.
+- `identifier` (String) Identifies the interface by MAC address or by its Astra names. Required unless the deprecated `macAddress` is supplied.
+- `ip_allocation` (String) On create, omission, null, or Unspecified infers Fixed from fixedIp, otherwise Retained for HostBmc and Dynamic for other roles. On update, omission or null preserves a matching stored policy while fixedIp presence is unchanged; Unspecified resets inference. Fixed requires fixedIp; Dynamic and Retained forbid it. Explicit Fixed, inferred DPU Fixed, and inferred HostBmc Fixed with a segment constraint require a containing managed prefix; legacy Host or inferred HostBmc Fixed without a constraint may use static assignments. Retained keeps a DHCP-allocated address for the interface row lifetime.
+- `mac_address` (String) Deprecated in favor of `identifier.macAddress`. Identifies the interface by MAC address when `identifier` is omitted. When supplied alongside `identifier.macAddress`, both must name the same MAC address. This field may also accompany `identifier.astra` to preserve a MAC address alongside the Astra names. Responses return the interface's MAC address here when it has one, in uppercase colon-separated form.
+- `network_segment_type` (String) Optional segment constraint that takes precedence over nicType. Omission or null clears it. For explicit allocation policies and DPU roles it constrains relay-selected or fixed-address segments; legacy Host declarations without an explicit policy use it only for initial DHCP segment selection.
+- `nic_type` (String) Optional NIC type. Use `CX9` for ConnectX-9 interfaces on Astra hosts.
+- `primary` (Boolean) Host boot-interface selection. At most one Host interface per machine may set true. Omission or null clears the declaration. DpuOs and DpuBmc must omit it; HostBmc also accepts false.
+- `role` (String) Interface owner. On create, omission, null, or Unspecified means Host. On update, omission or null preserves a matching stored role; Unspecified resets it to Host. At most one HostBmc is allowed, with the same MAC as bmcMacAddress.
 
 
 <a id="nestedatt--machine"></a>
@@ -107,7 +126,7 @@ Read-Only:
 - `infiniband_devices` (Attributes List) Infiniband device components (see [below for nested schema](#nestedatt--sku--components--infiniband_devices))
 - `memory` (Attributes List) Memory components (see [below for nested schema](#nestedatt--sku--components--memory))
 - `storage` (Attributes List) Storage components (see [below for nested schema](#nestedatt--sku--components--storage))
-- `tpm` (Attributes List) TPM components (see [below for nested schema](#nestedatt--sku--components--tpm))
+- `tpm` (String) TPM component, null when the SKU has none
 
 <a id="nestedatt--sku--components--chassis"></a>
 ### Nested Schema for `sku.components.chassis`
@@ -185,12 +204,3 @@ Read-Only:
 - `model` (String) Informational storage model. Starting with the 2.1 release, NICo does not use this field for storage matching or validation.
 - `pci_patterns` (List of String) Regular expressions matched against each drive's sysfs PCI path. An empty or omitted list disables PCI location matching. Used for SKU schema version 5 and later.  The matched path is the NVMe controller's sysfs DEVPATH with its trailing kernel-assigned `nvmeN` node removed, for example `/devices/pci0000:00/0000:64:00.0/0000:65:00.0/nvme`, because that node changes with probe order. Patterns that anchor on the node (such as `nvme0$`) never match; end them at `/nvme` instead.
 - `vendor` (String) Storage vendor used for schema version 4 matching. Read-only in REST mutation requests and preserved in responses for legacy SKUs. Schema version 5 does not use this field.
-
-
-<a id="nestedatt--sku--components--tpm"></a>
-### Nested Schema for `sku.components.tpm`
-
-Read-Only:
-
-- `vendor` (String) Vendor of the TPM
-- `version` (String) Version of the TPM

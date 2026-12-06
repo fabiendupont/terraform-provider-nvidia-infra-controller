@@ -40,8 +40,8 @@ output "operating_system_name" {
 - `deactivation_note` (String) Optional deactivation note if OS is inactive
 - `description` (String) Optional description of the Operating System
 - `image_auth_token` (String) Auth token to retrieve the image from image URL
-- `image_auth_type` (String) Authentication type for image URL, e.g., 'Basic' or 'Bearer'
-- `image_disk` (String) Disk path where the image should be mounted
+- `image_auth_type` (String) Authentication type for image URL. An empty string means the credentials were cleared through an update.
+- `image_disk` (String) Whole-disk target that will be overwritten with the image. Accepts `smallest`, `/dev/nvme<controller>n<namespace>`, `/dev/sd<letters>`, `/dev/vd<letters>`, or `/dev/disk/by-id/<identifier>`. `smallest` selects the smallest enumerated whole disk, preferring one with an EFI partition to break a size tie. Partition aliases ending in `-part<digits>` are rejected. An empty stored value means the Site prefers a disk with an EFI partition, then falls back to the first `/dev/nvme<controller>n<namespace>`, `/dev/sd<letters>`, or `/dev/vd<letters>` whole disk in device-name order.
 - `image_sha` (String) SHA hash of the image file, only present for image-based OS
 - `image_url` (String) Original URL from which the Operating System image can be retrieved
 - `infrastructure_provider_id` (String) Specified if a Provider owns the Operating System
@@ -66,8 +66,8 @@ output "operating_system_name" {
 
 Read-Only:
 
-- `auth_token` (String) Optional auth token. Redacted in API responses.
-- `auth_type` (String) Optional auth type: Basic or Bearer
+- `auth_token` (String) Optional auth token. Accepted in create/update requests and never returned in API responses.
+- `auth_type` (String) Optional auth type: Basic or Bearer. An empty string is treated as no auth type.
 - `cache_strategy` (String) How to handle caching for this artifact
 - `name` (String) Artifact name
 - `sha` (String) Optional SHA256 checksum
@@ -112,11 +112,13 @@ Read-Only:
 
 Read-Only:
 
+- `dps_power_management` (Boolean) Whether this Site accepts non-empty power resource groups and power profiles for DPS power management. When false, omission and explicit clearing remain allowed.
 - `flow` (Boolean) Whether the Site supports Flow-based operations
 - `image_based_operating_system` (Boolean) Whether the Site supports image-based operating system provisioning
 - `native_networking` (Boolean) Whether the Site supports native networking
 - `network_security_group` (Boolean) Whether the Site supports Network Security Groups
 - `nv_link_partition` (Boolean) Whether the Site supports NVLink partitioning
+- `vpc_slaac` (Boolean) Whether the latest successfully stored Site configuration inventory reports that Core supports VPCs with SLAAC enabled. False also represents a missing Site configuration or an inventory report that omits the capability. This value is managed by Site configuration inventory and cannot be updated through the Site API.
 
 
 

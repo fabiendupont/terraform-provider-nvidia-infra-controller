@@ -26,45 +26,52 @@ type VpcDataSource struct {
 }
 
 type VpcDataSourceModel struct {
-	Id                                     types.String                                 `tfsdk:"id"`
-	SiteId                                 types.String                                 `tfsdk:"site_id"`
-	Status                                 types.String                                 `tfsdk:"status"`
-	NetworkSecurityGroupId                 types.String                                 `tfsdk:"network_security_group_id"`
-	NvLinkLogicalPartitionId               types.String                                 `tfsdk:"nv_link_logical_partition_id"`
-	Query                                  types.String                                 `tfsdk:"query"`
-	Name                                   types.String                                 `tfsdk:"name"`
-	Description                            types.String                                 `tfsdk:"description"`
-	Org                                    types.String                                 `tfsdk:"org"`
-	TenantId                               types.String                                 `tfsdk:"tenant_id"`
-	ControllerVpcId                        types.String                                 `tfsdk:"controller_vpc_id"`
-	NetworkVirtualizationType              types.String                                 `tfsdk:"network_virtualization_type"`
-	RoutingProfile                         types.String                                 `tfsdk:"routing_profile"`
-	RequestedVni                           types.Int64                                  `tfsdk:"requested_vni"`
-	Vni                                    types.Int64                                  `tfsdk:"vni"`
-	NetworkSecurityGroupPropagationDetails *VpcDsNetworkSecurityGroupPropagationDetails `tfsdk:"network_security_group_propagation_details"`
-	Labels                                 types.Map                                    `tfsdk:"labels"`
-	StatusHistory                          []VpcDsStatusHistoryItem                     `tfsdk:"status_history"`
-	Created                                types.String                                 `tfsdk:"created"`
-	Updated                                types.String                                 `tfsdk:"updated"`
+	Id                                     types.String                  `tfsdk:"id"`
+	SiteId                                 types.String                  `tfsdk:"site_id"`
+	Status                                 types.String                  `tfsdk:"status"`
+	NetworkSecurityGroupId                 types.String                  `tfsdk:"network_security_group_id"`
+	NvLinkLogicalPartitionId               types.String                  `tfsdk:"nv_link_logical_partition_id"`
+	Query                                  types.String                  `tfsdk:"query"`
+	Name                                   types.String                  `tfsdk:"name"`
+	Description                            types.String                  `tfsdk:"description"`
+	Org                                    types.String                  `tfsdk:"org"`
+	TenantId                               types.String                  `tfsdk:"tenant_id"`
+	ControllerVpcId                        types.String                  `tfsdk:"controller_vpc_id"`
+	NetworkVirtualizationType              types.String                  `tfsdk:"network_virtualization_type"`
+	SlaacEnabled                           types.Bool                    `tfsdk:"slaac_enabled"`
+	RoutingProfile                         types.String                  `tfsdk:"routing_profile"`
+	PowerResourceGroup                     types.String                  `tfsdk:"power_resource_group"`
+	RoutingProfileOverrides                types.String                  `tfsdk:"routing_profile_overrides"`
+	EffectiveRoutingProfile                *VpcDsEffectiveRoutingProfile `tfsdk:"effective_routing_profile"`
+	RequestedVni                           types.Int64                   `tfsdk:"requested_vni"`
+	Vni                                    types.Int64                   `tfsdk:"vni"`
+	NetworkSecurityGroupPropagationDetails types.String                  `tfsdk:"network_security_group_propagation_details"`
+	Labels                                 types.Map                     `tfsdk:"labels"`
+	StatusHistory                          []VpcDsStatusHistoryItem      `tfsdk:"status_history"`
+	Created                                types.String                  `tfsdk:"created"`
+	Updated                                types.String                  `tfsdk:"updated"`
 }
 
-type VpcDsNetworkSecurityGroupPropagationDetails struct {
-	ObjectId                types.String                                                  `tfsdk:"object_id"`
-	DetailedStatus          types.String                                                  `tfsdk:"detailed_status"`
-	Status                  types.String                                                  `tfsdk:"status"`
-	Details                 types.String                                                  `tfsdk:"details"`
-	UnpropagatedInstanceIds types.List                                                    `tfsdk:"unpropagated_instance_ids"`
-	RelatedInstanceIds      types.List                                                    `tfsdk:"related_instance_ids"`
-	Deprecations            []VpcDsNetworkSecurityGroupPropagationDetailsDeprecationsItem `tfsdk:"deprecations"`
+type VpcDsEffectiveRoutingProfile struct {
+	RouteTargetImports             []VpcDsEffectiveRoutingProfileRouteTargetImportsItem    `tfsdk:"route_target_imports"`
+	RouteTargetsOnExports          []VpcDsEffectiveRoutingProfileRouteTargetsOnExportsItem `tfsdk:"route_targets_on_exports"`
+	LeakDefaultRouteFromUnderlay   types.Bool                                              `tfsdk:"leak_default_route_from_underlay"`
+	LeakTenantHostRoutesToUnderlay types.Bool                                              `tfsdk:"leak_tenant_host_routes_to_underlay"`
+	TenantLeakCommunitiesAccepted  types.Bool                                              `tfsdk:"tenant_leak_communities_accepted"`
+	AcceptedLeaksFromUnderlay      types.List                                              `tfsdk:"accepted_leaks_from_underlay"`
+	AllowedAnycastPrefixes         types.List                                              `tfsdk:"allowed_anycast_prefixes"`
+	Internal                       types.Bool                                              `tfsdk:"internal"`
+	AccessTier                     types.Int64                                             `tfsdk:"access_tier"`
 }
 
-type VpcDsNetworkSecurityGroupPropagationDetailsDeprecationsItem struct {
-	Attribute    types.String `tfsdk:"attribute"`
-	QueryParam   types.String `tfsdk:"query_param"`
-	Endpoint     types.String `tfsdk:"endpoint"`
-	ReplacedBy   types.String `tfsdk:"replaced_by"`
-	TakeActionBy types.String `tfsdk:"take_action_by"`
-	Notice       types.String `tfsdk:"notice"`
+type VpcDsEffectiveRoutingProfileRouteTargetImportsItem struct {
+	Asn types.Int64 `tfsdk:"asn"`
+	Vni types.Int64 `tfsdk:"vni"`
+}
+
+type VpcDsEffectiveRoutingProfileRouteTargetsOnExportsItem struct {
+	Asn types.Int64 `tfsdk:"asn"`
+	Vni types.Int64 `tfsdk:"vni"`
 }
 
 type VpcDsStatusHistoryItem struct {
@@ -149,11 +156,125 @@ func (d *VpcDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, re
 				Computed:    true,
 				Description: "Network virtualization type of the VPC. Flat VPCs hold instances on zero-DPU hosts (or hosts with their DPU in NIC mode); their interfaces are bound to underlay (HostInband) network segments and NICo does not drive their data plane.",
 			},
+			"slaac_enabled": schema.BoolAttribute{
+				Required:    false,
+				Optional:    false,
+				Computed:    true,
+				Description: "Whether this VPC uses SLAAC allocation mode for instance IPv6 interfaces. When true, Core allocates a `/64` to each interface that includes IPv6 and retains the prefix without assigning a concrete IPv6 host address. This value is fixed when the VPC is created. The DPU sends router advertisements (RAs) on routed FNN interfaces. With SLAAC enabled, it sends them only when the interface prefix is exactly a `/64`.",
+			},
 			"routing_profile": schema.StringAttribute{
 				Required:    false,
 				Optional:    false,
 				Computed:    true,
 				Description: "Routing profile type for the VPC. Populated when Site has Native Networking enabled and network virtualization type is `FNN`.",
+			},
+			"power_resource_group": schema.StringAttribute{
+				Required:    false,
+				Optional:    false,
+				Computed:    true,
+				Description: "External power provisioning resource group associated with the VPC.",
+			},
+			"routing_profile_overrides": schema.StringAttribute{
+				Required:    false,
+				Optional:    false,
+				Computed:    true,
+				Description: "Routing-profile properties set directly on the VPC. Unset properties inherit from the named routing profile.",
+			},
+			"effective_routing_profile": schema.SingleNestedAttribute{
+				Required:    false,
+				Optional:    false,
+				Computed:    true,
+				Description: "Fully resolved routing profile last reported by Core for the VPC. This property is included only when the requesting Tenant has effective TargetedInstanceCreation permission for the VPC's Site.",
+				Attributes: map[string]schema.Attribute{
+					"route_target_imports": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    false,
+						Computed:    true,
+						Description: "route_target_imports attribute.",
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"asn": schema.Int64Attribute{
+									Required:    false,
+									Optional:    false,
+									Computed:    true,
+									Description: "Autonomous system number.",
+								},
+								"vni": schema.Int64Attribute{
+									Required:    false,
+									Optional:    false,
+									Computed:    true,
+									Description: "Route-target VNI.",
+								},
+							},
+						},
+					},
+					"route_targets_on_exports": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    false,
+						Computed:    true,
+						Description: "route_targets_on_exports attribute.",
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"asn": schema.Int64Attribute{
+									Required:    false,
+									Optional:    false,
+									Computed:    true,
+									Description: "Autonomous system number.",
+								},
+								"vni": schema.Int64Attribute{
+									Required:    false,
+									Optional:    false,
+									Computed:    true,
+									Description: "Route-target VNI.",
+								},
+							},
+						},
+					},
+					"leak_default_route_from_underlay": schema.BoolAttribute{
+						Required:    false,
+						Optional:    false,
+						Computed:    true,
+						Description: "leak_default_route_from_underlay attribute.",
+					},
+					"leak_tenant_host_routes_to_underlay": schema.BoolAttribute{
+						Required:    false,
+						Optional:    false,
+						Computed:    true,
+						Description: "leak_tenant_host_routes_to_underlay attribute.",
+					},
+					"tenant_leak_communities_accepted": schema.BoolAttribute{
+						Required:    false,
+						Optional:    false,
+						Computed:    true,
+						Description: "tenant_leak_communities_accepted attribute.",
+					},
+					"accepted_leaks_from_underlay": schema.ListAttribute{
+						ElementType: types.StringType,
+						Required:    false,
+						Optional:    false,
+						Computed:    true,
+						Description: "accepted_leaks_from_underlay attribute.",
+					},
+					"allowed_anycast_prefixes": schema.ListAttribute{
+						ElementType: types.StringType,
+						Required:    false,
+						Optional:    false,
+						Computed:    true,
+						Description: "allowed_anycast_prefixes attribute.",
+					},
+					"internal": schema.BoolAttribute{
+						Required:    false,
+						Optional:    false,
+						Computed:    true,
+						Description: "Operator-controlled internal-routing classification inherited from the named profile.",
+					},
+					"access_tier": schema.Int64Attribute{
+						Required:    false,
+						Optional:    false,
+						Computed:    true,
+						Description: "Operator-controlled access tier inherited from the named profile.",
+					},
+				},
 			},
 			"requested_vni": schema.Int64Attribute{
 				Required:    false,
@@ -167,97 +288,11 @@ func (d *VpcDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, re
 				Computed:    true,
 				Description: "Active VNI assigned to the VPC",
 			},
-			"network_security_group_propagation_details": schema.SingleNestedAttribute{
+			"network_security_group_propagation_details": schema.StringAttribute{
 				Required:    false,
 				Optional:    false,
 				Computed:    true,
-				Description: "Propagation details for the attached Network Security Group",
-				Attributes: map[string]schema.Attribute{
-					"object_id": schema.StringAttribute{
-						Required:    false,
-						Optional:    false,
-						Computed:    true,
-						Description: "The ID of the object (VPC/Instance etc.)",
-					},
-					"detailed_status": schema.StringAttribute{
-						Required:    false,
-						Optional:    false,
-						Computed:    true,
-						Description: "The detailed propagation status that was actually returned from NICo",
-					},
-					"status": schema.StringAttribute{
-						Required:    false,
-						Optional:    false,
-						Computed:    true,
-						Description: "The simplified propagation status that reduces the actual status to just a few values",
-					},
-					"details": schema.StringAttribute{
-						Required:    false,
-						Optional:    false,
-						Computed:    true,
-						Description: "Additional details for the status",
-					},
-					"unpropagated_instance_ids": schema.ListAttribute{
-						ElementType: types.StringType,
-						Required:    false,
-						Optional:    false,
-						Computed:    true,
-						Description: "IDs of Instances associated with the object that have not yet updated their Network Security Group rules",
-					},
-					"related_instance_ids": schema.ListAttribute{
-						ElementType: types.StringType,
-						Required:    false,
-						Optional:    false,
-						Computed:    true,
-						Description: "IDs of the instances involved in determining the propagation status",
-					},
-					"deprecations": schema.ListNestedAttribute{
-						Required:    false,
-						Optional:    false,
-						Computed:    true,
-						Description: "Deprecations active for this resource. Returned only if there are active deprecations.",
-						NestedObject: schema.NestedAttributeObject{
-							Attributes: map[string]schema.Attribute{
-								"attribute": schema.StringAttribute{
-									Required:    false,
-									Optional:    false,
-									Computed:    true,
-									Description: "Name of the attribute that is deprecated. Omitted if queryParam or endpoint is being deprecated.",
-								},
-								"query_param": schema.StringAttribute{
-									Required:    false,
-									Optional:    false,
-									Computed:    true,
-									Description: "Query parameter that is deprecated. Omitted if attribute or endpoint is being deprecated.",
-								},
-								"endpoint": schema.StringAttribute{
-									Required:    false,
-									Optional:    false,
-									Computed:    true,
-									Description: "API endpoint that is deprecated. Omitted if attribute or queryParam is being deprecated.",
-								},
-								"replaced_by": schema.StringAttribute{
-									Required:    false,
-									Optional:    false,
-									Computed:    true,
-									Description: "Name of the attribute, query parameter, or endpoint that replaces the deprecated item. Omitted if no replacement is available.",
-								},
-								"take_action_by": schema.StringAttribute{
-									Required:    false,
-									Optional:    false,
-									Computed:    true,
-									Description: "Date/time by which clients should migrate away from the deprecated API surface",
-								},
-								"notice": schema.StringAttribute{
-									Required:    false,
-									Optional:    false,
-									Computed:    true,
-									Description: "Message describing the deprecation",
-								},
-							},
-						},
-					},
-				},
+				Description: "Propagation details for the attached Network Security Group. Null when no propagation details are available, including when no Network Security Group is attached",
 			},
 			"labels": schema.MapAttribute{
 				ElementType: types.StringType,
@@ -357,23 +392,29 @@ func (d *VpcDataSource) Read(ctx context.Context, req datasource.ReadRequest, re
 		data.TenantId = StringFromAPI(result["tenantId"])
 		data.ControllerVpcId = StringFromAPI(result["controllerVpcId"])
 		data.NetworkVirtualizationType = StringFromAPI(result["networkVirtualizationType"])
+		data.SlaacEnabled = BoolFromAPI(result["slaacEnabled"])
 		data.RoutingProfile = StringFromAPI(result["routingProfile"])
+		data.PowerResourceGroup = StringFromAPI(result["powerResourceGroup"])
+		data.RoutingProfileOverrides = StringFromAPI(result["routingProfileOverrides"])
+		if rawObj_effective_routing_profile, ok := result["effectiveRoutingProfile"].(map[string]interface{}); ok {
+			obj_effective_routing_profile := &VpcDsEffectiveRoutingProfile{}
+			// routeTargetImports: nested field — expand manually if needed
+			// routeTargetsOnExports: nested field — expand manually if needed
+			obj_effective_routing_profile.LeakDefaultRouteFromUnderlay = BoolFromAPI(rawObj_effective_routing_profile["leakDefaultRouteFromUnderlay"])
+			obj_effective_routing_profile.LeakTenantHostRoutesToUnderlay = BoolFromAPI(rawObj_effective_routing_profile["leakTenantHostRoutesToUnderlay"])
+			obj_effective_routing_profile.TenantLeakCommunitiesAccepted = BoolFromAPI(rawObj_effective_routing_profile["tenantLeakCommunitiesAccepted"])
+			// acceptedLeaksFromUnderlay: nested field — expand manually if needed
+			// allowedAnycastPrefixes: nested field — expand manually if needed
+			obj_effective_routing_profile.Internal = BoolFromAPI(rawObj_effective_routing_profile["internal"])
+			obj_effective_routing_profile.AccessTier = Int64FromAPI(rawObj_effective_routing_profile["accessTier"])
+			_ = rawObj_effective_routing_profile
+			data.EffectiveRoutingProfile = obj_effective_routing_profile
+		} else {
+			data.EffectiveRoutingProfile = nil
+		}
 		data.RequestedVni = Int64FromAPI(result["requestedVni"])
 		data.Vni = Int64FromAPI(result["vni"])
-		if rawObj_network_security_group_propagation_details, ok := result["networkSecurityGroupPropagationDetails"].(map[string]interface{}); ok {
-			obj_network_security_group_propagation_details := &VpcDsNetworkSecurityGroupPropagationDetails{}
-			obj_network_security_group_propagation_details.ObjectId = StringFromAPI(rawObj_network_security_group_propagation_details["objectId"])
-			obj_network_security_group_propagation_details.DetailedStatus = StringFromAPI(rawObj_network_security_group_propagation_details["detailedStatus"])
-			obj_network_security_group_propagation_details.Status = StringFromAPI(rawObj_network_security_group_propagation_details["status"])
-			obj_network_security_group_propagation_details.Details = StringFromAPI(rawObj_network_security_group_propagation_details["details"])
-			// unpropagatedInstanceIds: nested field — expand manually if needed
-			// relatedInstanceIds: nested field — expand manually if needed
-			// deprecations: nested field — expand manually if needed
-			_ = rawObj_network_security_group_propagation_details
-			data.NetworkSecurityGroupPropagationDetails = obj_network_security_group_propagation_details
-		} else {
-			data.NetworkSecurityGroupPropagationDetails = nil
-		}
+		data.NetworkSecurityGroupPropagationDetails = StringFromAPI(result["networkSecurityGroupPropagationDetails"])
 		if rawMap_labels := StringMapFromAPI(result["labels"]); rawMap_labels != nil {
 			mv, d := types.MapValueFrom(ctx, types.StringType, rawMap_labels)
 			diags.Append(d...)
@@ -417,23 +458,29 @@ func (d *VpcDataSource) Read(ctx context.Context, req datasource.ReadRequest, re
 			data.TenantId = StringFromAPI(result["tenantId"])
 			data.ControllerVpcId = StringFromAPI(result["controllerVpcId"])
 			data.NetworkVirtualizationType = StringFromAPI(result["networkVirtualizationType"])
+			data.SlaacEnabled = BoolFromAPI(result["slaacEnabled"])
 			data.RoutingProfile = StringFromAPI(result["routingProfile"])
+			data.PowerResourceGroup = StringFromAPI(result["powerResourceGroup"])
+			data.RoutingProfileOverrides = StringFromAPI(result["routingProfileOverrides"])
+			if rawObj_effective_routing_profile, ok := result["effectiveRoutingProfile"].(map[string]interface{}); ok {
+				obj_effective_routing_profile := &VpcDsEffectiveRoutingProfile{}
+				// routeTargetImports: nested field — expand manually if needed
+				// routeTargetsOnExports: nested field — expand manually if needed
+				obj_effective_routing_profile.LeakDefaultRouteFromUnderlay = BoolFromAPI(rawObj_effective_routing_profile["leakDefaultRouteFromUnderlay"])
+				obj_effective_routing_profile.LeakTenantHostRoutesToUnderlay = BoolFromAPI(rawObj_effective_routing_profile["leakTenantHostRoutesToUnderlay"])
+				obj_effective_routing_profile.TenantLeakCommunitiesAccepted = BoolFromAPI(rawObj_effective_routing_profile["tenantLeakCommunitiesAccepted"])
+				// acceptedLeaksFromUnderlay: nested field — expand manually if needed
+				// allowedAnycastPrefixes: nested field — expand manually if needed
+				obj_effective_routing_profile.Internal = BoolFromAPI(rawObj_effective_routing_profile["internal"])
+				obj_effective_routing_profile.AccessTier = Int64FromAPI(rawObj_effective_routing_profile["accessTier"])
+				_ = rawObj_effective_routing_profile
+				data.EffectiveRoutingProfile = obj_effective_routing_profile
+			} else {
+				data.EffectiveRoutingProfile = nil
+			}
 			data.RequestedVni = Int64FromAPI(result["requestedVni"])
 			data.Vni = Int64FromAPI(result["vni"])
-			if rawObj_network_security_group_propagation_details, ok := result["networkSecurityGroupPropagationDetails"].(map[string]interface{}); ok {
-				obj_network_security_group_propagation_details := &VpcDsNetworkSecurityGroupPropagationDetails{}
-				obj_network_security_group_propagation_details.ObjectId = StringFromAPI(rawObj_network_security_group_propagation_details["objectId"])
-				obj_network_security_group_propagation_details.DetailedStatus = StringFromAPI(rawObj_network_security_group_propagation_details["detailedStatus"])
-				obj_network_security_group_propagation_details.Status = StringFromAPI(rawObj_network_security_group_propagation_details["status"])
-				obj_network_security_group_propagation_details.Details = StringFromAPI(rawObj_network_security_group_propagation_details["details"])
-				// unpropagatedInstanceIds: nested field — expand manually if needed
-				// relatedInstanceIds: nested field — expand manually if needed
-				// deprecations: nested field — expand manually if needed
-				_ = rawObj_network_security_group_propagation_details
-				data.NetworkSecurityGroupPropagationDetails = obj_network_security_group_propagation_details
-			} else {
-				data.NetworkSecurityGroupPropagationDetails = nil
-			}
+			data.NetworkSecurityGroupPropagationDetails = StringFromAPI(result["networkSecurityGroupPropagationDetails"])
 			if rawMap_labels := StringMapFromAPI(result["labels"]); rawMap_labels != nil {
 				mv, d := types.MapValueFrom(ctx, types.StringType, rawMap_labels)
 				diags.Append(d...)
@@ -473,23 +520,29 @@ func (d *VpcDataSource) populateModel(ctx context.Context, data *VpcDataSourceMo
 	data.TenantId = StringFromAPI(result["tenantId"])
 	data.ControllerVpcId = StringFromAPI(result["controllerVpcId"])
 	data.NetworkVirtualizationType = StringFromAPI(result["networkVirtualizationType"])
+	data.SlaacEnabled = BoolFromAPI(result["slaacEnabled"])
 	data.RoutingProfile = StringFromAPI(result["routingProfile"])
+	data.PowerResourceGroup = StringFromAPI(result["powerResourceGroup"])
+	data.RoutingProfileOverrides = StringFromAPI(result["routingProfileOverrides"])
+	if rawObj_effective_routing_profile, ok := result["effectiveRoutingProfile"].(map[string]interface{}); ok {
+		obj_effective_routing_profile := &VpcDsEffectiveRoutingProfile{}
+		// routeTargetImports: nested field — expand manually if needed
+		// routeTargetsOnExports: nested field — expand manually if needed
+		obj_effective_routing_profile.LeakDefaultRouteFromUnderlay = BoolFromAPI(rawObj_effective_routing_profile["leakDefaultRouteFromUnderlay"])
+		obj_effective_routing_profile.LeakTenantHostRoutesToUnderlay = BoolFromAPI(rawObj_effective_routing_profile["leakTenantHostRoutesToUnderlay"])
+		obj_effective_routing_profile.TenantLeakCommunitiesAccepted = BoolFromAPI(rawObj_effective_routing_profile["tenantLeakCommunitiesAccepted"])
+		// acceptedLeaksFromUnderlay: nested field — expand manually if needed
+		// allowedAnycastPrefixes: nested field — expand manually if needed
+		obj_effective_routing_profile.Internal = BoolFromAPI(rawObj_effective_routing_profile["internal"])
+		obj_effective_routing_profile.AccessTier = Int64FromAPI(rawObj_effective_routing_profile["accessTier"])
+		_ = rawObj_effective_routing_profile
+		data.EffectiveRoutingProfile = obj_effective_routing_profile
+	} else {
+		data.EffectiveRoutingProfile = nil
+	}
 	data.RequestedVni = Int64FromAPI(result["requestedVni"])
 	data.Vni = Int64FromAPI(result["vni"])
-	if rawObj_network_security_group_propagation_details, ok := result["networkSecurityGroupPropagationDetails"].(map[string]interface{}); ok {
-		obj_network_security_group_propagation_details := &VpcDsNetworkSecurityGroupPropagationDetails{}
-		obj_network_security_group_propagation_details.ObjectId = StringFromAPI(rawObj_network_security_group_propagation_details["objectId"])
-		obj_network_security_group_propagation_details.DetailedStatus = StringFromAPI(rawObj_network_security_group_propagation_details["detailedStatus"])
-		obj_network_security_group_propagation_details.Status = StringFromAPI(rawObj_network_security_group_propagation_details["status"])
-		obj_network_security_group_propagation_details.Details = StringFromAPI(rawObj_network_security_group_propagation_details["details"])
-		// unpropagatedInstanceIds: nested field — expand manually if needed
-		// relatedInstanceIds: nested field — expand manually if needed
-		// deprecations: nested field — expand manually if needed
-		_ = rawObj_network_security_group_propagation_details
-		data.NetworkSecurityGroupPropagationDetails = obj_network_security_group_propagation_details
-	} else {
-		data.NetworkSecurityGroupPropagationDetails = nil
-	}
+	data.NetworkSecurityGroupPropagationDetails = StringFromAPI(result["networkSecurityGroupPropagationDetails"])
 	if rawMap_labels := StringMapFromAPI(result["labels"]); rawMap_labels != nil {
 		mv, d := types.MapValueFrom(ctx, types.StringType, rawMap_labels)
 		diags.Append(d...)

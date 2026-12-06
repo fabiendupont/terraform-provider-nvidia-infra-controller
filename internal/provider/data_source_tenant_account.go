@@ -32,7 +32,7 @@ type TenantAccountDataSourceModel struct {
 	Query                     types.String                          `tfsdk:"query"`
 	InfrastructureProviderOrg types.String                          `tfsdk:"infrastructure_provider_org"`
 	TenantOrg                 types.String                          `tfsdk:"tenant_org"`
-	TenantContact             *TenantAccountDsTenantContact         `tfsdk:"tenant_contact"`
+	TenantContact             types.String                          `tfsdk:"tenant_contact"`
 	AllocationCount           types.Int64                           `tfsdk:"allocation_count"`
 	Status                    types.String                          `tfsdk:"status"`
 	StatusHistory             []TenantAccountDsStatusHistoryItem    `tfsdk:"status_history"`
@@ -40,15 +40,6 @@ type TenantAccountDataSourceModel struct {
 	Created                   types.String                          `tfsdk:"created"`
 	Updated                   types.String                          `tfsdk:"updated"`
 	SiteCapabilities          []TenantAccountDsSiteCapabilitiesItem `tfsdk:"site_capabilities"`
-}
-
-type TenantAccountDsTenantContact struct {
-	Id        types.String `tfsdk:"id"`
-	Email     types.String `tfsdk:"email"`
-	FirstName types.String `tfsdk:"first_name"`
-	LastName  types.String `tfsdk:"last_name"`
-	Created   types.String `tfsdk:"created"`
-	Updated   types.String `tfsdk:"updated"`
 }
 
 type TenantAccountDsStatusHistoryItem struct {
@@ -68,8 +59,9 @@ type TenantAccountDsDeprecationsItem struct {
 }
 
 type TenantAccountDsSiteCapabilitiesItem struct {
-	SiteIds                  types.List `tfsdk:"site_ids"`
-	TargetedInstanceCreation types.Bool `tfsdk:"targeted_instance_creation"`
+	SiteIds                      types.List `tfsdk:"site_ids"`
+	TargetedInstanceCreation     types.Bool `tfsdk:"targeted_instance_creation"`
+	CrossTenantInterfaceCreation types.Bool `tfsdk:"cross_tenant_interface_creation"`
 }
 
 func (d *TenantAccountDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
@@ -111,49 +103,11 @@ func (d *TenantAccountDataSource) Schema(_ context.Context, _ datasource.SchemaR
 				Computed:    true,
 				Description: "Org of the Tenant",
 			},
-			"tenant_contact": schema.SingleNestedAttribute{
+			"tenant_contact": schema.StringAttribute{
 				Required:    false,
 				Optional:    false,
 				Computed:    true,
-				Description: "Contact user for the Tenant",
-				Attributes: map[string]schema.Attribute{
-					"id": schema.StringAttribute{
-						Required:    false,
-						Optional:    false,
-						Computed:    true,
-						Description: "Unique identifier for the given user.",
-					},
-					"email": schema.StringAttribute{
-						Required:    false,
-						Optional:    false,
-						Computed:    true,
-						Description: "Email used by the user to register with NGC",
-					},
-					"first_name": schema.StringAttribute{
-						Required:    false,
-						Optional:    false,
-						Computed:    true,
-						Description: "First name of the user",
-					},
-					"last_name": schema.StringAttribute{
-						Required:    false,
-						Optional:    false,
-						Computed:    true,
-						Description: "Surname of the user",
-					},
-					"created": schema.StringAttribute{
-						Required:    false,
-						Optional:    false,
-						Computed:    true,
-						Description: "The date that the user was created.",
-					},
-					"updated": schema.StringAttribute{
-						Required:    false,
-						Optional:    false,
-						Computed:    true,
-						Description: "Date/time when the user was last updated in NICo",
-					},
-				},
+				Description: "Contact user for the Tenant.",
 			},
 			"allocation_count": schema.Int64Attribute{
 				Required:    false,
@@ -263,7 +217,7 @@ func (d *TenantAccountDataSource) Schema(_ context.Context, _ datasource.SchemaR
 				Required:    false,
 				Optional:    false,
 				Computed:    true,
-				Description: "Provider-scoped TargetedInstanceCreation settings for this Tenant Account. Replaces the deprecated tenant-level capabilities.targetedInstanceCreation attribute.  When present on a Tenant Account response, the array always includes one entry with omitted `siteIds` derived from TenantAccount.config, followed by zero or more entries with `siteIds` for per-site overrides that differ from the account default.",
+				Description: "Provider-scoped `targetedInstanceCreation` and `crossTenantInterfaceCreation` settings for this Tenant Account. `targetedInstanceCreation` replaces the deprecated tenant-level `capabilities.targetedInstanceCreation` attribute.  The response always begins with one account-default entry whose `siteIds` is empty. Each following entry contains sorted Site IDs whose effective value differs from the account default. A non-null Tenant Site override takes precedence over the account default; a missing override inherits that default.",
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"site_ids": schema.ListAttribute{
@@ -271,13 +225,19 @@ func (d *TenantAccountDataSource) Schema(_ context.Context, _ datasource.SchemaR
 							Required:    false,
 							Optional:    false,
 							Computed:    true,
-							Description: "Sites to configure. An omitted or empty array identifies the Tenant Account default entry. Each value must be a valid Site UUID, may appear only once across all siteCapabilities entries in the same request, must be associated with the Tenant, and must be owned by the Tenant Account's Infrastructure Provider; otherwise the server rejects the request with 400.",
+							Description: "Empty for the account-default entry; otherwise the sorted Sites whose effective capability values match this entry.",
 						},
 						"targeted_instance_creation": schema.BoolAttribute{
 							Required:    false,
 							Optional:    false,
 							Computed:    true,
 							Description: "Whether TargetedInstanceCreation is enabled for the Tenant Account default or listed Sites. When true, Tenant Admins with a Ready Tenant Account on the Site's Infrastructure Provider may create Instances by Machine ID and perform related privileged actions on that Site.",
+						},
+						"cross_tenant_interface_creation": schema.BoolAttribute{
+							Required:    false,
+							Optional:    false,
+							Computed:    true,
+							Description: "Whether cross-Tenant Interface creation is enabled for the Tenant Account default or listed Sites. When true, non-primary Instance Interfaces may select another Tenant's VPC or VPC Prefix on that Site.",
 						},
 					},
 				},
@@ -323,19 +283,7 @@ func (d *TenantAccountDataSource) Read(ctx context.Context, req datasource.ReadR
 		diags := resp.Diagnostics
 		data.InfrastructureProviderOrg = StringFromAPI(result["infrastructureProviderOrg"])
 		data.TenantOrg = StringFromAPI(result["tenantOrg"])
-		if rawObj_tenant_contact, ok := result["tenantContact"].(map[string]interface{}); ok {
-			obj_tenant_contact := &TenantAccountDsTenantContact{}
-			obj_tenant_contact.Id = StringFromAPI(rawObj_tenant_contact["id"])
-			obj_tenant_contact.Email = StringFromAPI(rawObj_tenant_contact["email"])
-			obj_tenant_contact.FirstName = StringFromAPI(rawObj_tenant_contact["firstName"])
-			obj_tenant_contact.LastName = StringFromAPI(rawObj_tenant_contact["lastName"])
-			obj_tenant_contact.Created = StringFromAPI(rawObj_tenant_contact["created"])
-			obj_tenant_contact.Updated = StringFromAPI(rawObj_tenant_contact["updated"])
-			_ = rawObj_tenant_contact
-			data.TenantContact = obj_tenant_contact
-		} else {
-			data.TenantContact = nil
-		}
+		data.TenantContact = StringFromAPI(result["tenantContact"])
 		data.AllocationCount = Int64FromAPI(result["allocationCount"])
 		data.Status = StringFromAPI(result["status"])
 		if rawItems_status_history, ok := result["statusHistory"].([]interface{}); ok && rawItems_status_history != nil {
@@ -383,6 +331,7 @@ func (d *TenantAccountDataSource) Read(ctx context.Context, req datasource.ReadR
 				}
 				// siteIds: nested field — expand manually if needed
 				items_site_capabilities[i_site_capabilities].TargetedInstanceCreation = BoolFromAPI(m_site_capabilities["targetedInstanceCreation"])
+				items_site_capabilities[i_site_capabilities].CrossTenantInterfaceCreation = BoolFromAPI(m_site_capabilities["crossTenantInterfaceCreation"])
 			}
 			data.SiteCapabilities = items_site_capabilities
 		} else {
@@ -402,19 +351,7 @@ func (d *TenantAccountDataSource) Read(ctx context.Context, req datasource.ReadR
 			diags := resp.Diagnostics
 			data.InfrastructureProviderOrg = StringFromAPI(result["infrastructureProviderOrg"])
 			data.TenantOrg = StringFromAPI(result["tenantOrg"])
-			if rawObj_tenant_contact, ok := result["tenantContact"].(map[string]interface{}); ok {
-				obj_tenant_contact := &TenantAccountDsTenantContact{}
-				obj_tenant_contact.Id = StringFromAPI(rawObj_tenant_contact["id"])
-				obj_tenant_contact.Email = StringFromAPI(rawObj_tenant_contact["email"])
-				obj_tenant_contact.FirstName = StringFromAPI(rawObj_tenant_contact["firstName"])
-				obj_tenant_contact.LastName = StringFromAPI(rawObj_tenant_contact["lastName"])
-				obj_tenant_contact.Created = StringFromAPI(rawObj_tenant_contact["created"])
-				obj_tenant_contact.Updated = StringFromAPI(rawObj_tenant_contact["updated"])
-				_ = rawObj_tenant_contact
-				data.TenantContact = obj_tenant_contact
-			} else {
-				data.TenantContact = nil
-			}
+			data.TenantContact = StringFromAPI(result["tenantContact"])
 			data.AllocationCount = Int64FromAPI(result["allocationCount"])
 			data.Status = StringFromAPI(result["status"])
 			if rawItems_status_history, ok := result["statusHistory"].([]interface{}); ok && rawItems_status_history != nil {
@@ -462,6 +399,7 @@ func (d *TenantAccountDataSource) Read(ctx context.Context, req datasource.ReadR
 					}
 					// siteIds: nested field — expand manually if needed
 					items_site_capabilities[i_site_capabilities].TargetedInstanceCreation = BoolFromAPI(m_site_capabilities["targetedInstanceCreation"])
+					items_site_capabilities[i_site_capabilities].CrossTenantInterfaceCreation = BoolFromAPI(m_site_capabilities["crossTenantInterfaceCreation"])
 				}
 				data.SiteCapabilities = items_site_capabilities
 			} else {
@@ -477,19 +415,7 @@ func (d *TenantAccountDataSource) Read(ctx context.Context, req datasource.ReadR
 func (d *TenantAccountDataSource) populateModel(ctx context.Context, data *TenantAccountDataSourceModel, result map[string]interface{}, diags diag.Diagnostics) {
 	data.InfrastructureProviderOrg = StringFromAPI(result["infrastructureProviderOrg"])
 	data.TenantOrg = StringFromAPI(result["tenantOrg"])
-	if rawObj_tenant_contact, ok := result["tenantContact"].(map[string]interface{}); ok {
-		obj_tenant_contact := &TenantAccountDsTenantContact{}
-		obj_tenant_contact.Id = StringFromAPI(rawObj_tenant_contact["id"])
-		obj_tenant_contact.Email = StringFromAPI(rawObj_tenant_contact["email"])
-		obj_tenant_contact.FirstName = StringFromAPI(rawObj_tenant_contact["firstName"])
-		obj_tenant_contact.LastName = StringFromAPI(rawObj_tenant_contact["lastName"])
-		obj_tenant_contact.Created = StringFromAPI(rawObj_tenant_contact["created"])
-		obj_tenant_contact.Updated = StringFromAPI(rawObj_tenant_contact["updated"])
-		_ = rawObj_tenant_contact
-		data.TenantContact = obj_tenant_contact
-	} else {
-		data.TenantContact = nil
-	}
+	data.TenantContact = StringFromAPI(result["tenantContact"])
 	data.AllocationCount = Int64FromAPI(result["allocationCount"])
 	data.Status = StringFromAPI(result["status"])
 	if rawItems_status_history, ok := result["statusHistory"].([]interface{}); ok && rawItems_status_history != nil {
@@ -537,6 +463,7 @@ func (d *TenantAccountDataSource) populateModel(ctx context.Context, data *Tenan
 			}
 			// siteIds: nested field — expand manually if needed
 			items_site_capabilities[i_site_capabilities].TargetedInstanceCreation = BoolFromAPI(m_site_capabilities["targetedInstanceCreation"])
+			items_site_capabilities[i_site_capabilities].CrossTenantInterfaceCreation = BoolFromAPI(m_site_capabilities["crossTenantInterfaceCreation"])
 		}
 		data.SiteCapabilities = items_site_capabilities
 	} else {
